@@ -1,0 +1,119 @@
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-2">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white"><h6 class="mb-0"><i class="fas fa-shield-alt mr-1"></i>Admin</h6></div>
+        <div class="list-group list-group-flush">
+          <a href="/admin/analytics" class="list-group-item list-group-item-action"><i class="fas fa-chart-bar mr-2"></i>Analytics</a>
+          <a href="/admin/game/cses" class="list-group-item list-group-item-action"><i class="fas fa-seedling mr-2"></i>Import (CSES)</a>
+          <a href="/admin/game/import" class="list-group-item list-group-item-action"><i class="fas fa-download mr-2"></i>Import (Codeforces)</a>
+          <a href="/admin/game/drafts" class="list-group-item list-group-item-action active"><i class="fas fa-pen-nib mr-2"></i>Pending drafts</a>
+          <% adminTables.forEach(function(t) { %>
+            <a href="/admin/<%= t %>" class="list-group-item list-group-item-action"><i class="fas fa-table mr-2"></i><%= t %></a>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-10">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <a href="/admin/game/drafts" class="text-muted small d-inline-block mb-1"><i class="fas fa-arrow-left mr-1"></i>Pending drafts</a>
+          <h1 class="h4 mb-0"><i class="fas fa-file-import mr-2 text-primary"></i><%= question.title %></h1>
+        </div>
+        <div>
+          <% if (question.codeforces_id) { %>
+            <span class="badge badge-light border mr-2">CF&nbsp;<%= question.codeforces_id %></span>
+          <% } %>
+          <span class="badge badge-secondary mr-2">Source: <%= question.source %></span>
+          <% if (question.difficulty_level === 'easy') { %>
+            <span class="badge badge-success">Easy</span>
+          <% } else if (question.difficulty_level === 'medium') { %>
+            <span class="badge badge-warning text-dark">Medium</span>
+          <% } else { %>
+            <span class="badge badge-danger">Hard</span>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="alert alert-success">
+        <i class="fas fa-check-circle mr-2"></i>
+        <strong>Validated:</strong> <%= question.test_cases.length %>/5 test cases passed against the AI's reference solution.
+      </div>
+
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header"><h6 class="mb-0">Problem statement</h6></div>
+            <div class="card-body" style="white-space: pre-wrap;"><%= question.description %></div>
+          </div>
+
+          <% if (question.sample_input || question.sample_output) { %>
+            <div class="card border-0 shadow-sm mb-3">
+              <div class="card-header"><h6 class="mb-0">Sample</h6></div>
+              <div class="card-body">
+                <% if (question.sample_input) { %>
+                  <h6 class="text-muted small text-uppercase">Input</h6>
+                  <pre style="background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:0.75rem;font-size:0.85rem;"><%= question.sample_input %></pre>
+                <% } %>
+                <% if (question.sample_output) { %>
+                  <h6 class="text-muted small text-uppercase">Output</h6>
+                  <pre style="background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:0.75rem;font-size:0.85rem;margin-bottom:0;"><%= question.sample_output %></pre>
+                <% } %>
+              </div>
+            </div>
+          <% } %>
+
+          <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header"><h6 class="mb-0">Validated test cases (<%= question.test_cases.length %>)</h6></div>
+            <div class="card-body p-0">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>#</th><th>Input</th><th>Expected output</th></tr></thead>
+                <tbody>
+                  <% question.test_cases.forEach(function (tc, i) { %>
+                    <tr>
+                      <td><%= i + 1 %></td>
+                      <td><pre class="m-0 small" style="white-space:pre-wrap;"><%= tc.input || '' %></pre></td>
+                      <td><pre class="m-0 small" style="white-space:pre-wrap;"><%= tc.expected_output || '' %></pre></td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header"><h6 class="mb-0">Metadata</h6></div>
+            <div class="card-body">
+              <dl class="row mb-0 small">
+                <dt class="col-5 text-muted">Points</dt><dd class="col-7"><%= question.points %></dd>
+                <dt class="col-5 text-muted">Difficulty</dt><dd class="col-7"><%= question.difficulty_level %></dd>
+                <dt class="col-5 text-muted">Category</dt><dd class="col-7"><%= question.category || '—' %></dd>
+                <dt class="col-5 text-muted">Time limit</dt><dd class="col-7"><%= question.time_limit %>s</dd>
+                <dt class="col-5 text-muted">Status</dt><dd class="col-7"><span class="badge badge-secondary"><%= question.status %></span></dd>
+              </dl>
+            </div>
+          </div>
+
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <form action="/admin/game/draft/<%= question.question_id %>/publish" method="POST" class="mb-2">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-success btn-block"><i class="fas fa-check-circle mr-1"></i>Publish</button>
+              </form>
+              <form action="/admin/game/draft/<%= question.question_id %>/discard" method="POST" onsubmit="return confirm('Discard this draft? This cannot be undone.');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-outline-danger btn-block"><i class="fas fa-trash mr-1"></i>Discard</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

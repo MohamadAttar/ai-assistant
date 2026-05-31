@@ -1,0 +1,56 @@
+<%- include('../partials/navbar') %>
+
+<div class="lectures-hero">
+  <div class="container py-5 position-relative">
+    <div class="d-flex flex-wrap align-items-end justify-content-between">
+      <div>
+        <span class="badge badge-light text-primary mb-2 px-3 py-2"><i class="fas fa-graduation-cap mr-1"></i> Learning Hub</span>
+        <h1 class="display-4 text-white font-weight-bold mb-2">Lecture AI Bot</h1>
+        <p class="lead text-white-50 mb-0">Browse university lectures, ask questions, generate summaries, and quiz yourself — all grounded in real course material.</p>
+      </div>
+      <% if (currentUser && currentUser.role === 'admin') { %>
+        <a href="/lectures/admin/manage" class="btn btn-light btn-lg mt-3"><i class="fas fa-cog mr-2"></i>Manage Lectures</a>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+  <% if (!lectures || lectures.length === 0) { %>
+    <div class="empty-state text-center py-5">
+      <div class="empty-icon mb-4"><i class="fas fa-book-open"></i></div>
+      <h3 class="mb-2">No lectures available yet</h3>
+      <p class="text-muted mb-4">Check back soon — your instructors are preparing course material.</p>
+      <% if (currentUser && currentUser.role === 'admin') { %>
+        <a href="/lectures/admin/new" class="btn btn-primary"><i class="fas fa-plus mr-2"></i>Create the first lecture</a>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="row">
+      <% lectures.forEach(function(lec) { %>
+        <div class="col-md-6 col-lg-4 mb-4">
+          <a href="/lectures/<%= lec.id %>" class="lecture-card-link">
+            <div class="lecture-card h-100">
+              <div class="lecture-card-banner" style="background: linear-gradient(135deg, <%= lec.color %>, <%= lec.color %>cc);">
+                <i class="fas <%= lec.icon || 'fa-book' %>"></i>
+              </div>
+              <div class="lecture-card-body">
+                <h4 class="lecture-card-title"><%= lec.title %></h4>
+                <% if (lec.deck_card_count && lec.deck_card_count > 0) { %>
+                  <span class="badge badge-pill badge-light border mb-2" title="You have a flashcard deck for this lecture">
+                    📇 <%= lec.deck_card_count %> card<%= lec.deck_card_count === 1 ? '' : 's' %>
+                  </span>
+                <% } %>
+                <p class="lecture-card-desc"><%= lec.description ? (lec.description.length > 120 ? lec.description.substring(0,120) + '…' : lec.description) : 'Open this lecture to start learning with AI assistance.' %></p>
+                <div class="lecture-card-footer">
+                  <span class="badge-sources"><i class="fas fa-file-pdf mr-1"></i><%= lec.source_count || 0 %> source<%= Number(lec.source_count) === 1 ? '' : 's' %></span>
+                  <span class="start-learning">Start Learning <i class="fas fa-arrow-right ml-1"></i></span>
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</div>

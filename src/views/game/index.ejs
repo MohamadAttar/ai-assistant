@@ -1,0 +1,89 @@
+<%- include('../partials/navbar') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+    <h1 class="h3 mb-0"><i class="fas fa-gamepad mr-2 text-warning"></i>Coding Challenges</h1>
+    <div>
+      <% if (currentUser && currentUser.role === 'admin') { %>
+        <a href="/admin/game/cses" class="btn btn-success mr-2" title="Import a beginner/intermediate problem from CSES, auto-validated by AI">
+          <i class="fas fa-seedling mr-1"></i>Import from CSES
+        </a>
+        <a href="/admin/game/import" class="btn btn-primary mr-2" title="Import a hard algorithmic problem from Codeforces, auto-validated by AI">
+          <i class="fas fa-download mr-1"></i>Import from Codeforces
+        </a>
+        <% if (typeof draftCount !== 'undefined' && draftCount > 0) { %>
+          <a href="/admin/game/drafts" class="btn btn-outline-warning mr-2">
+            <i class="fas fa-pen-nib mr-1"></i>Drafts <span class="badge badge-light ml-1"><%= draftCount %></span>
+          </a>
+        <% } %>
+      <% } %>
+      <a href="/game/leaderboard" class="btn btn-outline-warning"><i class="fas fa-trophy mr-1"></i>Leaderboard</a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+      <form action="/game" method="GET" class="form-inline flex-wrap">
+        <div class="form-group mr-2 mb-2">
+          <input type="text" class="form-control" name="search" placeholder="Search challenges..." value="<%= query.search || '' %>">
+        </div>
+        <div class="form-group mr-2 mb-2">
+          <select name="difficulty" class="form-control">
+            <option value="">All Difficulties</option>
+            <option value="easy" <%= query.difficulty === 'easy' ? 'selected' : '' %>>🟢 Easy</option>
+            <option value="medium" <%= query.difficulty === 'medium' ? 'selected' : '' %>>🟡 Medium</option>
+            <option value="hard" <%= query.difficulty === 'hard' ? 'selected' : '' %>>🔴 Hard</option>
+          </select>
+        </div>
+        <div class="form-group mr-2 mb-2">
+          <select name="category" class="form-control">
+            <option value="">All Categories</option>
+            <% categories.forEach(function(cat) { %>
+              <option value="<%= cat %>" <%= query.category === cat ? 'selected' : '' %>><%= cat %></option>
+            <% }); %>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-outline-warning mb-2"><i class="fas fa-search mr-1"></i>Filter</button>
+      </form>
+    </div>
+  </div>
+
+  <% if (questions.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="fas fa-puzzle-piece fa-3x text-muted mb-3"></i>
+      <p class="text-muted">No challenges found matching your filters.</p>
+    </div>
+  <% } else { %>
+    <div class="row">
+      <% questions.forEach(function(q) { %>
+        <div class="col-md-6 col-lg-4 mb-4">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h5 class="card-title mb-0"><%= q.title %></h5>
+                <% if (q.difficulty_level === 'easy') { %>
+                  <span class="badge badge-success">Easy</span>
+                <% } else if (q.difficulty_level === 'medium') { %>
+                  <span class="badge badge-warning">Medium</span>
+                <% } else { %>
+                  <span class="badge badge-danger">Hard</span>
+                <% } %>
+              </div>
+              <p class="text-muted small mb-3"><%= q.description ? q.description.substring(0, 120) + (q.description.length > 120 ? '...' : '') : '' %></p>
+              <div class="d-flex justify-content-between align-items-center text-muted small">
+                <span><i class="fas fa-star mr-1 text-warning"></i><%= q.points %> pts</span>
+                <span><i class="fas fa-tag mr-1"></i><%= q.category || 'General' %></span>
+              </div>
+            </div>
+            <div class="card-footer text-center">
+              <% var successRate = q.total_attempts > 0 ? Math.round((q.successful_attempts / q.total_attempts) * 100) : 0; %>
+              <small class="text-muted mr-3"><i class="fas fa-chart-line mr-1"></i><%= successRate %>% success (<%= q.total_attempts %> attempts)</small>
+              <a href="/game/<%= q.question_id %>/start" class="btn btn-warning btn-sm"><i class="fas fa-play mr-1"></i>Start</a>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</div>

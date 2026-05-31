@@ -1,0 +1,68 @@
+<%- include('../partials/navbar') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fas fa-history mr-2 text-success"></i>Review History</h1>
+    <a href="/reviews/new" class="btn btn-success"><i class="fas fa-plus mr-1"></i>New Review</a>
+  </div>
+
+  <!-- Filters -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+      <form action="/reviews" method="GET" class="form-inline flex-wrap">
+        <div class="form-group mr-2 mb-2">
+          <select name="language" class="form-control">
+            <option value="">All Languages</option>
+            <% allLanguages.forEach(function(lang) { %>
+              <option value="<%= lang %>" <%= query.language === lang ? 'selected' : '' %>><%= lang %></option>
+            <% }); %>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-outline-success mb-2"><i class="fas fa-filter mr-1"></i>Filter</button>
+        <% if (query.language) { %>
+          <a href="/reviews" class="btn btn-outline-secondary mb-2 ml-2"><i class="fas fa-times mr-1"></i>Clear</a>
+        <% } %>
+      </form>
+    </div>
+  </div>
+
+  <% if (reviews.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+      <p class="text-muted">No reviews yet. <a href="/reviews/new">Submit your first code review!</a></p>
+    </div>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Language</th>
+            <th>Status</th>
+            <th>Rating</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% reviews.forEach(function(review) { %>
+            <tr>
+              <td><%= review.review_id %></td>
+              <td><span class="badge badge-primary"><%= review.language %></span></td>
+              <td><span class="badge badge-success">Completed</span></td>
+              <td><%= review.rating ? review.rating + '/10' : '—' %></td>
+              <td><%= new Date(review.created_at).toLocaleDateString() %></td>
+              <td>
+                <a href="/reviews/<%= review.review_id %>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
+                <form action="/reviews/<%= review.review_id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete this review?')">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

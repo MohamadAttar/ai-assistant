@@ -1,0 +1,21 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+logs/
+*.log
+npm-debug.log*
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+dist/
+build/
+coverage/
+
+# Runtime upload data — must NOT be committed.
+# Fly.io machines have ephemeral storage; attach a Fly Volume if uploads must persist.
+public/uploads/**
+!public/uploads/
+!public/uploads/**/
+!public/uploads/**/.gitkeep

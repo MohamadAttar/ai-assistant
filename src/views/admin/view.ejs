@@ -1,0 +1,58 @@
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-2">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white"><h6 class="mb-0"><i class="fas fa-shield-alt mr-1"></i>Admin</h6></div>
+        <div class="list-group list-group-flush">
+          <a href="/admin/analytics" class="list-group-item list-group-item-action"><i class="fas fa-chart-bar mr-2"></i>Analytics</a>
+          <a href="/admin/game/import" class="list-group-item list-group-item-action"><i class="fas fa-download mr-2"></i>Import (Codeforces)</a>
+          <a href="/admin/game/drafts" class="list-group-item list-group-item-action"><i class="fas fa-pen-nib mr-2"></i>Pending drafts</a>
+          <% tables.forEach(function(t) { %>
+            <a href="/admin/<%= t %>" class="list-group-item list-group-item-action <%= tableName === t ? 'active' : '' %>"><i class="fas fa-table mr-2"></i><%= t %></a>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-10">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0"><i class="fas fa-eye mr-2"></i>View Record</h1>
+        <div>
+          <% if (config.editColumns.length > 0) { %>
+            <a href="/admin/<%= tableName %>/<%= record[config.primaryKey] %>/edit" class="btn btn-outline-secondary btn-sm"><i class="fas fa-edit mr-1"></i>Edit</a>
+          <% } %>
+          <a href="/admin/<%= tableName %>" class="btn btn-outline-primary btn-sm ml-1"><i class="fas fa-arrow-left mr-1"></i>Back</a>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <table class="table table-bordered">
+            <tbody>
+              <% Object.keys(record).forEach(function(key) { %>
+                <tr>
+                  <th style="width:200px; background:rgba(255,255,255,0.04); color:var(--text-secondary);"><%= key %></th>
+                  <td>
+                    <% var val = record[key]; %>
+                    <% if (val === null || val === undefined) { %>
+                      <span class="text-muted">NULL</span>
+                    <% } else if (typeof val === 'object') { %>
+                      <pre class="mb-0" style="font-size: 0.85rem;"><%= JSON.stringify(val, null, 2) %></pre>
+                    <% } else if (String(val).length > 200) { %>
+                      <pre class="mb-0" style="font-size: 0.85rem; max-height: 300px; overflow: auto;"><%= val %></pre>
+                    <% } else { %>
+                      <%= val %>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

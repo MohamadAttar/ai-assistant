@@ -1,0 +1,102 @@
+<%
+  function initials(name) {
+    if (!name) return 'U';
+    var parts = String(name).trim().split(/\s+/);
+    var s = parts[0].charAt(0);
+    if (parts.length > 1) s += parts[parts.length - 1].charAt(0);
+    return s.toUpperCase();
+  }
+%>
+
+<nav class="navbar navbar-expand-lg ai-navbar">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="/">
+      <span class="brand-icon"><i class="fas fa-robot"></i></span>
+      AI Assistant
+    </a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <% if (isAuthenticated) { %>
+        <ul class="navbar-nav mr-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/dashboard"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/codes"><i class="fas fa-code"></i>My Code</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/codes/explore"><i class="fas fa-globe"></i>Explore</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/reviews"><i class="fas fa-clipboard-check"></i>Reviews</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/game"><i class="fas fa-gamepad"></i>Challenges</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/lectures"><i class="fas fa-book-open"></i>Lectures</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link exam-link" href="/exams" title="AI-generated practice questions from sample exams">
+              <i class="fas fa-file-signature"></i>Exam Hub
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/game/leaderboard"><i class="fas fa-trophy"></i>Leaderboard</a>
+          </li>
+        </ul>
+
+        <ul class="navbar-nav ml-auto ai-user-menu">
+          <% if (currentUser && currentUser.role === 'admin') { %>
+            <li class="nav-item dropdown mr-2">
+              <a class="nav-link admin-link dropdown-toggle" href="#" id="adminDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fas fa-shield-alt"></i>Admin
+              </a>
+              <div class="dropdown-menu dropdown-menu-right" aria-labelledby="adminDropdown">
+                <a class="dropdown-item" href="/admin"><i class="fas fa-table mr-2"></i>Dashboard</a>
+                <a class="dropdown-item" href="/admin/analytics"><i class="fas fa-chart-bar mr-2"></i>Analytics</a>
+                <div class="dropdown-divider"></div>
+                <h6 class="dropdown-header"><i class="fas fa-gamepad mr-1"></i>Challenges</h6>
+                <a class="dropdown-item" href="/admin/game/import"><i class="fas fa-download mr-2"></i>Import from Codeforces</a>
+                <a class="dropdown-item" href="/admin/game/drafts"><i class="fas fa-pen-nib mr-2"></i>Pending drafts</a>
+                <a class="dropdown-item" href="/admin/game_questions"><i class="fas fa-list mr-2"></i>All questions</a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="/lectures/admin/manage"><i class="fas fa-book-open mr-2"></i>Manage lectures</a>
+                <a class="dropdown-item" href="/exams/admin/manage"><i class="fas fa-file-signature mr-2" style="color:#fcd34d;"></i>Manage exam samples</a>
+              </div>
+            </li>
+          <% } %>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              <span class="user-avatar"><%= initials(currentUser ? currentUser.fullName : 'U') %></span>
+              <span class="d-none d-lg-inline" style="font-size:0.88rem;font-weight:500;">
+                <%= currentUser ? currentUser.fullName : 'User' %>
+              </span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+              <a class="dropdown-item" href="/profile"><i class="fas fa-user mr-2"></i>Profile</a>
+              <a class="dropdown-item" href="/codes"><i class="fas fa-code mr-2"></i>My Code</a>
+              <a class="dropdown-item" href="/reviews"><i class="fas fa-clipboard-check mr-2"></i>My Reviews</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-danger" href="/logout"><i class="fas fa-sign-out-alt mr-2"></i>Logout</a>
+            </div>
+          </li>
+        </ul>
+      <% } else { %>
+        <ul class="navbar-nav ml-auto" style="gap:0.5rem;">
+          <li class="nav-item">
+            <a class="nav-link" href="/login"><i class="fas fa-sign-in-alt"></i>Login</a>
+          </li>
+          <li class="nav-item">
+            <a href="/signup" class="btn btn-primary btn-sm" style="padding:0.4rem 1rem;font-size:0.88rem;margin-top:0.1rem;">
+              <i class="fas fa-user-plus mr-1"></i>Sign Up
+            </a>
+          </li>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+</nav>

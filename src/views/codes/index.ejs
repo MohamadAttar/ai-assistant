@@ -1,0 +1,76 @@
+<%- include('../partials/navbar') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fas fa-code mr-2 text-primary"></i>My Code</h1>
+    <a href="/codes/new" class="btn btn-primary"><i class="fas fa-plus mr-1"></i>New Snippet</a>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+      <form action="/codes" method="GET" class="form-inline flex-wrap">
+        <div class="form-group mr-2 mb-2">
+          <input type="text" class="form-control" name="search" placeholder="Search title or description..." value="<%= query.search || '' %>">
+        </div>
+        <div class="form-group mr-2 mb-2">
+          <select name="language" class="form-control">
+            <option value="">All Languages</option>
+            <% allLanguages.forEach(function(lang) { %>
+              <option value="<%= lang %>" <%= query.language === lang ? 'selected' : '' %>><%= lang %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="form-group mr-2 mb-2">
+          <select name="sort_by" class="form-control">
+            <option value="newest" <%= query.sort_by === 'newest' || !query.sort_by ? 'selected' : '' %>>Newest First</option>
+            <option value="oldest" <%= query.sort_by === 'oldest' ? 'selected' : '' %>>Oldest First</option>
+            <option value="title" <%= query.sort_by === 'title' ? 'selected' : '' %>>Title (A-Z)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-outline-primary mb-2"><i class="fas fa-search mr-1"></i>Filter</button>
+        <% if (query.search || query.language || query.sort_by) { %>
+          <a href="/codes" class="btn btn-outline-secondary mb-2 ml-2"><i class="fas fa-times mr-1"></i>Clear</a>
+        <% } %>
+      </form>
+    </div>
+  </div>
+
+  <!-- Code Snippets List -->
+  <% if (codes.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+      <p class="text-muted">No code snippets found. <a href="/codes/new">Create your first one!</a></p>
+    </div>
+  <% } else { %>
+    <div class="row">
+      <% codes.forEach(function(code) { %>
+        <div class="col-md-6 col-lg-4 mb-4">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h5 class="card-title mb-0"><a href="/codes/<%= code.code_id %>"><%= code.title %></a></h5>
+                <span class="badge badge-primary"><%= code.language %></span>
+              </div>
+              <p class="card-text text-muted small"><%= code.description ? code.description.substring(0, 100) + (code.description.length > 100 ? '...' : '') : 'No description' %></p>
+            </div>
+            <div class="card-footer d-flex justify-content-between align-items-center">
+              <small class="text-muted"><i class="fas fa-eye mr-1"></i><%= code.views %> views</small>
+              <div>
+                <a href="/codes/<%= code.code_id %>/edit" class="btn btn-sm btn-outline-secondary mr-1" title="Edit"><i class="fas fa-edit"></i></a>
+                <form action="/codes/<%= code.code_id %>/clone" method="POST" class="d-inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-sm btn-outline-info mr-1" title="Clone"><i class="fas fa-copy"></i></button>
+                </form>
+                <form action="/codes/<%= code.code_id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete this snippet?')">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</div>

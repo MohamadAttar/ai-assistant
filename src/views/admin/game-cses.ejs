@@ -1,0 +1,222 @@
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-2">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white"><h6 class="mb-0"><i class="fas fa-shield-alt mr-1"></i>Admin</h6></div>
+        <div class="list-group list-group-flush">
+          <a href="/admin/analytics" class="list-group-item list-group-item-action"><i class="fas fa-chart-bar mr-2"></i>Analytics</a>
+          <a href="/admin/game/cses" class="list-group-item list-group-item-action active"><i class="fas fa-seedling mr-2"></i>Import (CSES)</a>
+          <a href="/admin/game/import" class="list-group-item list-group-item-action"><i class="fas fa-download mr-2"></i>Import (Codeforces)</a>
+          <a href="/admin/game/drafts" class="list-group-item list-group-item-action"><i class="fas fa-pen-nib mr-2"></i>Pending drafts</a>
+          <% adminTables.forEach(function(t) { %>
+            <a href="/admin/<%= t %>" class="list-group-item list-group-item-action"><i class="fas fa-table mr-2"></i><%= t %></a>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="col-md-10">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h4 mb-0"><i class="fas fa-seedling mr-2 text-success"></i>Import from CSES — Beginner / Intermediate</h1>
+        <a href="/admin/game/drafts" class="btn btn-outline-secondary btn-sm"><i class="fas fa-pen-nib mr-1"></i>Pending drafts</a>
+      </div>
+
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <p class="text-muted small mb-0">
+            Problems from <a href="https://cses.fi/problemset/" target="_blank" rel="noopener">cses.fi</a> — a free educational judge
+            curated by the author of <em>Competitive Programmer's Handbook</em>. Pick a problem, choose a reference language,
+            and click <strong>Import</strong>. The AI writes a reference solution + 5 test cases against the scraped statement,
+            JDoodle validates, and the question lands in <strong>drafts</strong> for review.
+            For harder algorithmic problems, use <a href="/admin/game/import">Import (Codeforces)</a> instead.
+          </p>
+        </div>
+      </div>
+
+      <% if (listError) { %>
+        <div class="alert alert-warning"><i class="fas fa-exclamation-triangle mr-2"></i><%= listError %></div>
+      <% } %>
+
+      <% if (sections.length === 0 && !listError) { %>
+        <div class="alert alert-info">No CSES sections returned. (The list page format may have changed.)</div>
+      <% } %>
+
+      <% sections.forEach(function(sec, secIdx) {
+        var sectionId = 'sec' + secIdx;
+        var pending = sec.problems.filter(function(p){ return !p.imported; }).length;
+      %>
+        <div class="card border-0 shadow-sm mb-3">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center" style="cursor:pointer;"
+               data-toggle="collapse" data-target="#<%= sectionId %>" aria-expanded="<%= secIdx === 0 ? 'true' : 'false' %>">
+            <h6 class="mb-0">
+              <i class="fas fa-folder-open mr-2 text-warning"></i><%= sec.name %>
+              <% if (sec.difficulty === 'easy') { %>
+                <span class="badge badge-success ml-2">Easy · <%= sec.points %> pts</span>
+              <% } else { %>
+                <span class="badge badge-warning text-dark ml-2">Medium · <%= sec.points %> pts</span>
+              <% } %>
+            </h6>
+            <small class="text-muted"><%= pending %> available · <%= sec.problems.length - pending %> imported · <%= sec.problems.length %> total</small>
+          </div>
+          <div id="<%= sectionId %>" class="collapse <%= secIdx === 0 ? 'show' : '' %>">
+            <ul class="list-group list-group-flush">
+              <% sec.problems.forEach(function(p) { %>
+                <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap <%= p.imported ? 'bg-light text-muted' : '' %>">
+                  <div class="mr-3" style="min-width:0; flex: 1 1 220px;">
+                    <span class="font-weight-bold"><%= p.name %></span>
+                    <code class="text-muted small ml-2"><%= p.cfId %></code>
+                    <% if (p.imported) { %>
+                      <span class="badge badge-secondary ml-2"><i class="fas fa-check mr-1"></i>Imported</span>
+                    <% } %>
+                  </div>
+
+                  <% if (!p.imported) { %>
+                    <form action="/admin/game/cses/fetch" method="POST" class="cses-import-form form-inline flex-wrap">
+                      <input type="hidden" name="_csrf"   value="<%= csrfToken %>">
+                      <input type="hidden" name="id"      value="<%= p.id %>">
+                      <input type="hidden" name="section" value="<%= sec.name %>">
+                      <input type="hidden" name="title"   value="<%= p.name %>">
+                      <select name="language" class="form-control form-control-sm mr-2 mb-1" style="width:160px;">
+                        <% languages.forEach(function(l) { %>
+                          <option value="<%= l.value %>" <%= l.value === 'python' ? 'selected' : '' %>><%= l.label %></option>
+                        <% }); %>
+                      </select>
+                      <button type="button" class="btn btn-outline-secondary btn-sm mr-1 mb-1 cses-preview-btn"
+                              data-id="<%= p.id %>" data-name="<%= p.name %>">
+                        <i class="fas fa-eye mr-1"></i>Preview
+                      </button>
+                      <button type="submit" class="btn btn-success btn-sm mb-1">
+                        <i class="fas fa-magic mr-1"></i>Import
+                      </button>
+                    </form>
+                  <% } %>
+                </li>
+              <% }); %>
+            </ul>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+</div>
+
+<!-- Loading overlay while AI validates -->
+<div id="csesLoading" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.85); z-index:9999; color:#fff; align-items:center; justify-content:center; flex-direction:column;">
+  <div class="text-center">
+    <i class="fas fa-spinner fa-spin fa-3x mb-3"></i>
+    <h4 class="mb-1">Importing &amp; validating…</h4>
+    <p class="text-white-50 mb-0">Scraping the CSES page, asking the AI for a reference solution + 5 test cases, then running them through JDoodle.</p>
+    <p class="text-white-50 mt-2 small">This may take 20–30 seconds. Please don't refresh.</p>
+  </div>
+</div>
+
+<!-- Problem preview overlay (vanilla JS) -->
+<div id="csesPreviewOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9998; align-items:center; justify-content:center; padding:1.5rem; backdrop-filter:blur(6px);">
+  <div class="cses-modal-panel" style="max-width:820px; width:100%; max-height:90vh; display:flex; flex-direction:column; overflow:hidden;">
+    <div class="cses-modal-header" style="padding:.85rem 1.25rem; display:flex; justify-content:space-between; align-items:center;">
+      <h5 id="csesPreviewTitle" style="margin:0; font-size:1.05rem; font-weight:600; color:var(--text-primary);">Loading…</h5>
+      <button type="button" id="csesPreviewClose" style="background:none; border:none; font-size:1.5rem; line-height:1; color:var(--text-muted); cursor:pointer; padding:0 .5rem; transition:color 0.2s;" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-muted)'" aria-label="Close">&times;</button>
+    </div>
+    <div id="csesPreviewBody" style="padding:1.25rem; overflow-y:auto; flex:1; color:var(--text-secondary);"></div>
+    <div class="cses-modal-footer" style="padding:.65rem 1.25rem; text-align:right;">
+      <button type="button" id="csesPreviewCloseFooter" class="btn btn-outline-secondary btn-sm">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var overlay = document.getElementById('csesLoading');
+  document.querySelectorAll('.cses-import-form').forEach(function (form) {
+    form.addEventListener('submit', function () {
+      overlay.style.display = 'flex';
+      document.querySelectorAll('.cses-import-form button').forEach(function (b) { b.disabled = true; });
+    });
+  });
+
+  var overlayEl = document.getElementById('csesPreviewOverlay');
+  var titleEl   = document.getElementById('csesPreviewTitle');
+  var bodyEl    = document.getElementById('csesPreviewBody');
+  function showOverlay() { overlayEl.style.display = 'flex'; }
+  function hideOverlay() { overlayEl.style.display = 'none'; }
+  document.getElementById('csesPreviewClose').addEventListener('click', hideOverlay);
+  document.getElementById('csesPreviewCloseFooter').addEventListener('click', hideOverlay);
+  overlayEl.addEventListener('click', function (e) { if (e.target === overlayEl) hideOverlay(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && overlayEl.style.display === 'flex') hideOverlay();
+  });
+
+  function loadingState(name) {
+    titleEl.textContent = name || 'Loading…';
+    bodyEl.innerHTML = '<div style="text-align:center; padding:3rem 0; color:var(--text-muted);">'
+      + '<i class="fas fa-spinner fa-spin fa-2x" style="margin-bottom:1rem;color:var(--cyan-bright);"></i>'
+      + '<p style="margin:0;color:var(--text-secondary);">Fetching CSES problem statement…</p></div>';
+  }
+
+  function errorState(msg) {
+    bodyEl.innerHTML = '';
+    var alert = document.createElement('div');
+    alert.className = 'alert alert-danger mb-0';
+    alert.textContent = msg || 'Failed to load problem.';
+    bodyEl.appendChild(alert);
+  }
+
+  function section(label, text, mono) {
+    if (!text) return null;
+    var wrap = document.createElement('div'); wrap.className = 'mb-3';
+    var h = document.createElement('h6');
+    h.style.cssText = 'font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;margin-bottom:0.4rem;font-weight:700;';
+    h.textContent = label;
+    wrap.appendChild(h);
+    var content = document.createElement(mono ? 'pre' : 'div');
+    if (mono) {
+      content.style.cssText = 'background:#0d1117;color:#e2e8f0;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:0.75rem;font-size:0.85rem;margin-bottom:0;overflow-x:auto;';
+    } else {
+      content.style.cssText = 'white-space:pre-line;line-height:1.6;color:#94a3b8;';
+    }
+    content.textContent = text;
+    wrap.appendChild(content);
+    return wrap;
+  }
+
+  function renderProblem(name, p) {
+    titleEl.textContent = name;
+    bodyEl.innerHTML = '';
+    var parts = [
+      section('Description',  p.description),
+      section('Input',        p.inputSpec),
+      section('Output',       p.outputSpec),
+      section('Constraints',  p.constraints),
+      section('Sample Input',  p.sampleInput,  true),
+      section('Sample Output', p.sampleOutput, true),
+    ];
+    parts.forEach(function (el) { if (el) bodyEl.appendChild(el); });
+    if (!bodyEl.children.length) errorState('Empty problem statement.');
+  }
+
+  document.querySelectorAll('.cses-preview-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id   = btn.getAttribute('data-id');
+      var name = btn.getAttribute('data-name');
+      loadingState(name); showOverlay();
+      fetch('/admin/game/cses/preview/' + encodeURIComponent(id), {
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json' },
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (resp) {
+          if (!resp.ok || !resp.data.success) {
+            errorState((resp.data && resp.data.error) || 'Failed to load problem.');
+            return;
+          }
+          renderProblem(name, resp.data.problem);
+        })
+        .catch(function (err) { errorState('Network error: ' + err.message); });
+    });
+  });
+})();
+</script>

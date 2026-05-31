@@ -1,0 +1,266 @@
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Challenge Description (Left Panel) -->
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center" style="background:rgba(245,158,11,0.12);border-bottom:1px solid rgba(245,158,11,0.2);">
+          <h5 class="mb-0" style="color:var(--text-primary);font-size:1rem;"><%= question.title %></h5>
+          <% if (question.difficulty_level === 'easy') { %>
+            <span class="badge badge-success">Easy</span>
+          <% } else if (question.difficulty_level === 'medium') { %>
+            <span class="badge badge-warning text-dark">Medium</span>
+          <% } else { %>
+            <span class="badge badge-danger">Hard</span>
+          <% } %>
+        </div>
+        <div class="card-body">
+          <p><%= question.description %></p>
+
+          <% if (question.sample_input) { %>
+            <h6 style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-top:1rem;">Sample Input</h6>
+            <pre style="background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:0.75rem;font-size:0.85rem;margin-bottom:0.75rem;"><%= question.sample_input %></pre>
+          <% } %>
+
+          <% if (question.sample_output) { %>
+            <h6 style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Sample Output</h6>
+            <pre style="background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:0.75rem;font-size:0.85rem;margin-bottom:0;"><%= question.sample_output %></pre>
+          <% } %>
+
+          <div class="d-flex justify-content-between text-muted small mt-3">
+            <span><i class="fas fa-star text-warning mr-1"></i><%= question.points %> pts</span>
+            <span><i class="fas fa-tag mr-1"></i><%= question.category || 'General' %></span>
+          </div>
+
+          <div id="stopwatchBox" class="alert alert-info mt-3 mb-0 text-center font-weight-bold" style="font-size: 1.4rem; letter-spacing: 1px;">
+            <i class="fas fa-stopwatch mr-2"></i>
+            <span id="stopwatchText">00:00</span>
+          </div>
+
+          <% if (alreadySolved) { %>
+            <div class="alert alert-success mt-3 mb-0"><i class="fas fa-check-circle mr-1"></i>You've already solved this challenge!</div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Fastest solvers -->
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="mb-0" style="font-size:0.88rem;"><i class="fas fa-trophy mr-2" style="color:var(--warning);"></i>Fastest Solvers</h6>
+          <small class="text-muted">Top <%= (fastestSolvers || []).length || 5 %></small>
+        </div>
+        <div class="card-body p-0">
+          <% if (!fastestSolvers || fastestSolvers.length === 0) { %>
+            <p class="text-muted small text-center py-3 mb-0">Nobody's solved this yet. Be the first!</p>
+          <% } else { %>
+            <ol class="list-group list-group-flush mb-0" style="padding-left: 0;">
+              <% fastestSolvers.forEach(function(s, i) {
+                   var t = parseInt(s.solve_time_seconds, 10) || 0;
+                   var mm = Math.floor(t / 60), ss = t % 60;
+                   var fmt = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+                   var medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : (i + 1) + '.'));
+              %>
+                <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                  <span><span class="mr-2"><%= medal %></span><%= s.full_name %></span>
+                  <span class="badge badge-light border" style="font-family: monospace;"><%= fmt %></span>
+                </li>
+              <% }); %>
+            </ol>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Hints -->
+      <% if (question.hints && question.hints.length > 0) { %>
+        <div class="card border-0 shadow-sm mb-3">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0" style="font-size:0.88rem;"><i class="fas fa-lightbulb mr-2" style="color:var(--warning);"></i>Hints</h6>
+            <small id="hintsUsedLabel" class="text-muted">0 used</small>
+          </div>
+          <div class="card-body">
+            <div class="alert alert-warning py-2 px-3 small mb-3">
+              <i class="fas fa-exclamation-triangle mr-1"></i>
+              <strong>Heads up:</strong> Using a hint costs <strong>15%</strong> of available points (per hint revealed).
+            </div>
+            <% question.hints.forEach(function(hint, i) { %>
+              <p class="mb-1"><strong>Hint <%= i + 1 %>:</strong> <span class="text-muted hint-text" data-hint-index="<%= i %>" style="filter: blur(4px); cursor: pointer;" title="Click to reveal"><%= hint %></span></p>
+            <% }); %>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Code Editor (Right Panel) -->
+    <div class="col-md-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center" style="background:rgba(0,212,255,0.06);border-bottom:1px solid rgba(0,212,255,0.15);">
+          <span style="color:var(--cyan-bright);font-weight:600;font-size:0.9rem;"><i class="fas fa-code mr-2"></i>Code Editor</span>
+          <select id="editorLanguage" class="form-control form-control-sm" style="width: auto;">
+            <% languages.forEach(function(lang) { %>
+              <option value="<%= lang.value %>"><%= lang.label %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="card-body p-0">
+          <textarea id="codeEditor" style="width:100%;min-height:400px;font-family:'Courier New',monospace;font-size:0.9rem;border:none;padding:16px;tab-size:4;outline:none;resize:vertical;background:#0d1117;color:#e2e8f0;caret-color:#00d4ff;" placeholder="Write your solution here..."><%= question.code_input || '' %></textarea>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+          <a href="/game" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i>Back</a>
+          <button id="submitCode" type="button" class="btn btn-warning btn-lg">
+            <i class="fas fa-paper-plane mr-2"></i>Submit Solution
+          </button>
+        </div>
+      </div>
+
+      <!-- Results Panel (hidden until submission) -->
+      <div id="resultsPanel" class="card border-0 shadow-sm mt-3" style="display: none;">
+        <div class="card-header" id="resultsHeader"><h5 class="mb-0" id="resultsTitle"></h5></div>
+        <div class="card-body" id="resultsBody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Track which hints have been revealed (Set of indices)
+  var revealedHints = new Set();
+  var hintsUsedLabel = document.getElementById('hintsUsedLabel');
+
+  function updateHintsLabel() {
+    if (hintsUsedLabel) hintsUsedLabel.textContent = revealedHints.size + ' used';
+  }
+
+  document.querySelectorAll('.hint-text').forEach(function (el) {
+    el.addEventListener('click', function () {
+      el.style.filter = 'none';
+      var idx = el.getAttribute('data-hint-index');
+      if (idx !== null) {
+        revealedHints.add(idx);
+        updateHintsLabel();
+      }
+    });
+  });
+
+  var btn = document.getElementById('submitCode');
+  if (!btn) return;
+
+  var submitted = false;
+
+  // ── Stopwatch (count up from 0) ──────────────────────────────────────────
+  // Use a single timestamp + setInterval render so the displayed time stays
+  // accurate even if the browser tab gets throttled in the background.
+  var startedAt = Date.now();
+  var stopwatchText = document.getElementById('stopwatchText');
+  var stopwatchBox  = document.getElementById('stopwatchBox');
+  var swInterval = null;
+
+  function fmt(secs) {
+    var m = Math.floor(secs / 60);
+    var s = secs % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function tickStopwatch() {
+    var elapsed = Math.floor((Date.now() - startedAt) / 1000);
+    if (stopwatchText) stopwatchText.textContent = fmt(elapsed);
+  }
+  function elapsedSeconds() { return Math.floor((Date.now() - startedAt) / 1000); }
+  if (stopwatchText) {
+    tickStopwatch();
+    swInterval = setInterval(tickStopwatch, 1000);
+  }
+
+  function submitSolution() {
+    if (submitted) return;
+    submitted = true;
+    var code = document.getElementById('codeEditor').value;
+    var language = document.getElementById('editorLanguage').value;
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+    if (!code.trim()) { alert('Please write some code first.'); submitted = false; return; }
+
+    // Freeze the stopwatch at the moment of submit — that's the time we send
+    // to the server and what the user will see in the result panel.
+    var finalElapsed = elapsedSeconds();
+    if (swInterval) { clearInterval(swInterval); swInterval = null; }
+    if (stopwatchBox) {
+      stopwatchBox.className = 'alert alert-secondary mt-3 mb-0 text-center';
+      stopwatchBox.style.fontSize = '1.4rem';
+      stopwatchBox.innerHTML = '<i class="fas fa-stopwatch mr-2"></i><span>' + fmt(finalElapsed) + '</span>';
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Evaluating...';
+
+    fetch('/game/<%= question.question_id %>/submit', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': csrfToken,
+      },
+      body: JSON.stringify({
+        code: code,
+        language: language,
+        hints_used: revealedHints.size,
+        elapsed_seconds: finalElapsed,
+      }),
+    })
+      .then(function (res) {
+        return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+      })
+      .then(function (resp) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Submit Solution';
+
+        if (!resp.ok || !resp.data.success) {
+          alert('Error: ' + (resp.data.error || 'An error occurred.'));
+          return;
+        }
+
+        var result = resp.data;
+        var panel = document.getElementById('resultsPanel');
+        var header = document.getElementById('resultsHeader');
+        var title = document.getElementById('resultsTitle');
+        var body = document.getElementById('resultsBody');
+        panel.style.display = 'block';
+
+        if (result.correct) {
+          header.className = 'card-header bg-success';
+          title.innerHTML = '<i class="fas fa-check-circle mr-2"></i>All Tests Passed! (+' + result.score + ' pts)';
+        } else {
+          header.className = 'card-header bg-danger';
+          title.innerHTML = '<i class="fas fa-times-circle mr-2"></i>Tests Failed (' + result.passedTests + '/' + result.totalTests + ')';
+        }
+
+        var html = '<div class="table-responsive"><table class="table table-sm"><thead><tr><th>#</th><th>Input</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody>';
+        (result.details || []).forEach(function (d) {
+          html += '<tr class="' + (d.passed ? 'table-success' : 'table-danger') + '">';
+          html += '<td>' + d.testNumber + '</td>';
+          html += '<td><code>' + (d.input || '—') + '</code></td>';
+          html += '<td><code>' + d.expectedOutput + '</code></td>';
+          html += '<td><code>' + d.actualOutput + '</code></td>';
+          html += '<td>' + (d.passed ? '✅' : '❌') + '</td>';
+          html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+
+        if (result.newBadges && result.newBadges.length > 0) {
+          html += '<div class="alert alert-info mt-2"><i class="fas fa-award mr-2"></i>New badges earned: <strong>' + result.newBadges.join(', ') + '</strong></div>';
+        }
+
+        body.innerHTML = html;
+        panel.scrollIntoView({ behavior: 'smooth' });
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Submit Solution';
+        alert('Network error: ' + err.message);
+      });
+  }
+
+  btn.addEventListener('click', function () { submitSolution(); });
+});
+</script>

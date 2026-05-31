@@ -1,0 +1,545 @@
+<%- include('../partials/navbar') %>
+
+<div class="lecture-show-banner" style="background: linear-gradient(135deg, <%= lecture.color %>, <%= lecture.color %>aa);">
+  <div class="container py-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between">
+      <div class="d-flex align-items-center">
+        <div class="lecture-banner-icon mr-4">
+          <i class="fas <%= lecture.icon || 'fa-book' %>"></i>
+        </div>
+        <div>
+          <a href="/lectures" class="text-white-50 small d-inline-block mb-2"><i class="fas fa-arrow-left mr-1"></i>All lectures</a>
+          <h1 class="text-white mb-1 font-weight-bold"><%= lecture.title %></h1>
+          <% if (lecture.description) { %><p class="text-white-50 mb-0"><%= lecture.description %></p><% } %>
+        </div>
+      </div>
+      <button class="btn btn-light mt-3" type="button" data-toggle="collapse" data-target="#sourcesPanel">
+        <i class="fas fa-folder-open mr-1"></i> <%= lecture.sources.length %> Source<%= lecture.sources.length === 1 ? '' : 's' %>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="collapse mb-4" id="sourcesPanel">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h6 class="text-muted text-uppercase small mb-3"><i class="fas fa-folder-open mr-1"></i> Lecture Sources</h6>
+        <% if (lecture.sources.length === 0) { %>
+          <p class="text-muted mb-0">No PDF sources have been uploaded for this lecture yet.</p>
+        <% } else { %>
+          <%
+            function iconFor(name) {
+              const e = (name.match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
+              if (e === 'pdf') return { i: 'fa-file-pdf', c: '#dc3545' };
+              if (['docx','odt','rtf'].includes(e)) return { i: 'fa-file-word', c: '#2b579a' };
+              if (['ppt','pptx','odp'].includes(e)) return { i: 'fa-file-powerpoint', c: '#d24726' };
+              if (['xlsx','ods','csv'].includes(e)) return { i: 'fa-file-excel', c: '#107c41' };
+              if (['html','htm'].includes(e))       return { i: 'fa-file-code', c: '#e96f00' };
+              if (['txt','md'].includes(e))         return { i: 'fa-file-lines', c: '#6c757d' };
+              return { i: 'fa-file', c: '#6c757d' };
+            }
+          %>
+          <ul class="list-unstyled mb-0">
+            <% lecture.sources.forEach(function(src) { const ic = iconFor(src.filename); %>
+              <li class="d-flex align-items-center py-2 border-bottom">
+                <i class="fas <%= ic.i %> mr-2" style="color: <%= ic.c %>;"></i>
+                <span class="flex-grow-1"><%= src.filename %></span>
+                <small class="text-muted"><%= Math.round((src.file_size || 0) / 1024) %> KB</small>
+              </li>
+            <% }); %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <% if (lecture.sources.length === 0) { %>
+    <div class="alert alert-warning">
+      <i class="fas fa-exclamation-triangle mr-2"></i>
+      No lecture material has been uploaded yet. The AI assistant needs source PDFs to answer questions.
+    </div>
+  <% } %>
+
+  <!-- My Questions (this user's Q&A for this lecture) -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#myQuestionsPanel" style="cursor: pointer;">
+      <h6 class="mb-0"><i class="fas fa-history mr-2 text-primary"></i>My Questions on this Lecture</h6>
+      <small class="text-muted"><i class="fas fa-chevron-down"></i> Click to expand</small>
+    </div>
+    <div class="collapse" id="myQuestionsPanel">
+      <div class="card-body">
+        <div id="myQuestionsLoading" class="text-center text-muted py-3" style="display: none;">
+          <i class="fas fa-spinner fa-spin mr-2"></i>Loading your past questions...
+        </div>
+        <div id="myQuestionsEmpty" class="text-muted small" style="display: none;">
+          You haven't asked any questions on this lecture yet.
+        </div>
+        <ul id="myQuestionsList" class="list-unstyled mb-0"></ul>
+      </div>
+    </div>
+  </div>
+
+  <ul class="nav nav-pills lecture-mode-tabs mb-4" id="lectureTabs" role="tablist">
+    <li class="nav-item">
+      <a class="nav-link active" data-toggle="pill" href="#tab-ask" role="tab">
+        <i class="fas fa-comments mr-2"></i>Ask Questions
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-toggle="pill" href="#tab-summary" role="tab">
+        <i class="fas fa-file-alt mr-2"></i>Summary
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-toggle="pill" href="#tab-quiz" role="tab">
+        <i class="fas fa-puzzle-piece mr-2"></i>Quiz
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-toggle="pill" href="#tab-flashcards" role="tab">
+        <i class="fas fa-clone mr-2"></i>Flashcards
+      </a>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- ASK QUESTIONS -->
+    <div class="tab-pane fade show active" id="tab-ask" role="tabpanel">
+      <div class="lecture-chat-card">
+        <div class="lecture-chat-header" style="background: linear-gradient(135deg, <%= lecture.color %>, <%= lecture.color %>cc);">
+          <div class="chat-header-avatar">
+            <i class="fas fa-robot"></i>
+            <span class="chat-online-dot"></span>
+          </div>
+          <div class="chat-header-info">
+            <div class="chat-header-name">Lecture Assistant</div>
+            <div class="chat-header-status">
+              <span class="status-pulse"></span> Online · trained on <%= lecture.title %>
+            </div>
+          </div>
+          <button type="button" class="chat-header-action" id="chatClearBtn" title="Clear conversation">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        </div>
+
+        <div id="chatMessages" class="lecture-chat-messages">
+          <div class="chat-welcome">
+            <div class="chat-welcome-avatar" style="background: linear-gradient(135deg, <%= lecture.color %>, <%= lecture.color %>aa);">
+              <i class="fas fa-robot"></i>
+            </div>
+            <h5 class="mt-3 mb-1">Hi! I'm your lecture assistant 👋</h5>
+            <p class="text-muted mb-3">Ask me anything about <strong><%= lecture.title %></strong> — I'll answer based on the uploaded material.</p>
+            <p class="text-muted small mb-2">Try one of these:</p>
+            <div class="chat-suggestions">
+              <button type="button" class="chat-suggestion" data-q="What are the main topics covered in this lecture?">📚 Main topics covered</button>
+              <button type="button" class="chat-suggestion" data-q="Explain the key concepts in simple terms.">💡 Explain key concepts simply</button>
+              <button type="button" class="chat-suggestion" data-q="Give me a real-world example from this lecture.">🌍 Real-world example</button>
+              <button type="button" class="chat-suggestion" data-q="What should I focus on for the exam?">🎯 What to focus on</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="chatForm" class="lecture-chat-input" autocomplete="off">
+          <textarea id="chatQuestion" class="form-control" rows="1" placeholder="Message Lecture Assistant…" required></textarea>
+          <button type="submit" class="btn btn-send" style="background: <%= lecture.color %>;" aria-label="Send" title="Send">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </form>
+        <div class="chat-input-hint">
+          <span><i class="fas fa-info-circle mr-1"></i>Press <kbd>Enter</kbd> to send · <kbd>Shift</kbd>+<kbd>Enter</kbd> for new line</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="tab-pane fade" id="tab-summary" role="tabpanel">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <form id="summaryForm" class="form-inline mb-4 flex-wrap">
+            <input type="text" id="summaryTopic" class="form-control flex-grow-1 mr-2 mb-2" placeholder="Optional: focus on a specific topic (leave blank for full summary)">
+            <button type="submit" class="btn btn-primary mb-2" style="background: <%= lecture.color %>; border-color: <%= lecture.color %>;">
+              <i class="fas fa-magic mr-2"></i>Generate Summary
+            </button>
+          </form>
+          <div id="summaryResult" class="summary-result">
+            <div class="text-center text-muted py-5">
+              <i class="fas fa-file-alt fa-3x mb-3"></i>
+              <p>Click "Generate Summary" to produce an AI-powered summary of this lecture.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="tab-pane fade" id="tab-quiz" role="tabpanel">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <form id="quizForm" class="form-inline mb-4 flex-wrap">
+            <label class="mr-2 mb-2">Questions:</label>
+            <select id="quizCount" class="form-control mr-2 mb-2">
+              <option value="5" selected>5</option>
+              <option value="10">10</option>
+              <option value="15">15</option>
+            </select>
+            <button type="submit" class="btn btn-primary mb-2" style="background: <%= lecture.color %>; border-color: <%= lecture.color %>;">
+              <i class="fas fa-bolt mr-2"></i>Generate Quiz
+            </button>
+          </form>
+          <div id="quizResult">
+            <div class="text-center text-muted py-5">
+              <i class="fas fa-puzzle-piece fa-3x mb-3"></i>
+              <p>Generate a quiz to test your understanding of this lecture.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLASHCARDS -->
+    <div class="tab-pane fade" id="tab-flashcards" role="tabpanel">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap align-items-center mb-3">
+            <h5 class="mb-0 mr-auto"><i class="fas fa-clone mr-2" style="color: <%= lecture.color %>;"></i>Flashcards</h5>
+            <form id="flashGenForm" class="form-inline">
+              <label class="mr-2 mb-0 small text-muted">Cards:</label>
+              <select id="flashCount" class="form-control form-control-sm mr-2">
+                <option value="10">10</option>
+                <option value="15" selected>15</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+              </select>
+              <button type="submit" id="flashGenBtn" class="btn btn-sm" style="background: <%= lecture.color %>; color:#fff; border-color: <%= lecture.color %>;">
+                <i class="fas fa-magic mr-1"></i>Generate Deck
+              </button>
+            </form>
+          </div>
+
+          <!-- Empty / initial state -->
+          <div id="flashEmpty" class="text-center text-muted py-5" style="display:none;">
+            <i class="fas fa-clone fa-3x mb-3"></i>
+            <p>You don't have a flashcard deck for this lecture yet.<br>Click <strong>Generate Deck</strong> above.</p>
+          </div>
+
+          <!-- Loading -->
+          <div id="flashLoading" class="text-center py-5" style="display:none;">
+            <i class="fas fa-spinner fa-spin fa-2x mb-3" style="color: <%= lecture.color %>;"></i>
+            <p class="text-muted">Generating your flashcard deck...</p>
+          </div>
+
+          <!-- Error -->
+          <div id="flashError" class="alert alert-warning" style="display:none;"></div>
+
+          <!-- Deck player -->
+          <div id="flashDeck" style="display:none;">
+            <div class="d-flex justify-content-between align-items-center mb-2 small text-muted">
+              <span><span id="flashProgressText">0 / 0 mastered</span></span>
+              <span>Card <span id="flashCardIdx">1</span> of <span id="flashCardTotal">0</span></span>
+            </div>
+            <div class="progress mb-3" style="height: 8px;">
+              <div id="flashProgressBar" class="progress-bar" role="progressbar" style="width: 0%; background: <%= lecture.color %>;"></div>
+            </div>
+
+            <div id="flashCongrats" class="alert alert-success text-center" style="display:none;">
+              <h4 class="mb-1">🎉 Deck complete!</h4>
+              <p class="mb-0">All <span id="flashCongratsCount">0</span> cards mastered. Great work!</p>
+            </div>
+
+            <div class="flash-card-wrapper">
+              <div id="flashCard" class="flash-card">
+                <div class="flash-card-inner">
+                  <div class="flash-card-face flash-card-front">
+                    <span class="flash-face-label">FRONT</span>
+                    <div class="flash-text" id="flashFront"></div>
+                    <button type="button" id="flashFlipBtn" class="btn btn-light btn-sm flash-flip-btn"><i class="fas fa-sync-alt mr-1"></i>Flip</button>
+                  </div>
+                  <div class="flash-card-face flash-card-back" style="background: linear-gradient(135deg, <%= lecture.color %>, <%= lecture.color %>cc); color:#fff;">
+                    <span class="flash-face-label">BACK</span>
+                    <div class="flash-text" id="flashBack"></div>
+                    <button type="button" id="flashFlipBackBtn" class="btn btn-light btn-sm flash-flip-btn"><i class="fas fa-sync-alt mr-1"></i>Flip</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-center mt-3 mb-3">
+              <button type="button" id="flashMasterYes" class="btn btn-success mr-2">✅ Got it</button>
+              <button type="button" id="flashMasterNo" class="btn btn-outline-secondary">🔁 Review again</button>
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <button type="button" id="flashPrev" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i>Previous</button>
+              <button type="button" id="flashRegen" class="btn btn-outline-danger btn-sm">
+                <i class="fas fa-redo-alt mr-1"></i>Regenerate Deck
+              </button>
+              <button type="button" id="flashNext" class="btn btn-outline-secondary">Next <i class="fas fa-arrow-right ml-1"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%/* Flashcard styles now live in style.css § 33 */%>
+
+<script>
+  window.LECTURE_CONFIG = {
+    id: <%= lecture.id %>,
+    title: <%- JSON.stringify(lecture.title) %>,
+    color: <%- JSON.stringify(lecture.color) %>,
+    hasSources: <%= lecture.sources.length > 0 ? 'true' : 'false' %>,
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="/js/lectures.js"></script>
+
+<script>
+(function () {
+  var lectureId = <%= lecture.id %>;
+  var listEl   = document.getElementById('myQuestionsList');
+  var loadEl   = document.getElementById('myQuestionsLoading');
+  var emptyEl  = document.getElementById('myQuestionsEmpty');
+  var panel    = document.getElementById('myQuestionsPanel');
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function renderItems(items) {
+    listEl.innerHTML = '';
+    if (!items || items.length === 0) {
+      emptyEl.style.display = 'block';
+      return;
+    }
+    emptyEl.style.display = 'none';
+    items.forEach(function (item) {
+      var li = document.createElement('li');
+      li.className = 'border-bottom py-3';
+      var when = new Date(item.created_at).toLocaleString();
+      li.innerHTML =
+        '<div class="font-weight-bold text-dark mb-1"><i class="fas fa-question-circle mr-2 text-primary"></i>' + escapeHtml(item.question) + '</div>' +
+        '<div class="text-muted small mb-2"><i class="far fa-clock mr-1"></i>' + escapeHtml(when) + '</div>' +
+        '<div class="qa-answer pl-3 border-left">' + item.answerHtml + '</div>';
+      listEl.appendChild(li);
+    });
+  }
+
+  function loadHistory() {
+    loadEl.style.display = 'block';
+    fetch('/lectures/' + lectureId + '/history', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        loadEl.style.display = 'none';
+        if (d && d.success) renderItems(d.items || []);
+      })
+      .catch(function () { loadEl.style.display = 'none'; });
+  }
+
+  // Lazy load when first opened
+  var loaded = false;
+  if (panel) {
+    $(panel).on('show.bs.collapse', function () {
+      if (!loaded) { loaded = true; loadHistory(); }
+    });
+  }
+
+  // Refresh when a new question is answered (chatForm in lectures.js submits and gets a response)
+  var chatForm = document.getElementById('chatForm');
+  if (chatForm) {
+    chatForm.addEventListener('submit', function () {
+      // Allow the AJAX call in lectures.js to complete first, then re-fetch.
+      setTimeout(function () { if (loaded) loadHistory(); }, 3500);
+    });
+  }
+})();
+</script>
+
+<!-- ── Flashcards player ─────────────────────────────────────────────── -->
+<script>
+(function () {
+  var lectureId = <%= lecture.id %>;
+  var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+  var els = {
+    empty:        document.getElementById('flashEmpty'),
+    loading:      document.getElementById('flashLoading'),
+    error:        document.getElementById('flashError'),
+    deck:         document.getElementById('flashDeck'),
+    card:         document.getElementById('flashCard'),
+    front:        document.getElementById('flashFront'),
+    back:         document.getElementById('flashBack'),
+    flip:         document.getElementById('flashFlipBtn'),
+    flipBack:     document.getElementById('flashFlipBackBtn'),
+    masterYes:    document.getElementById('flashMasterYes'),
+    masterNo:     document.getElementById('flashMasterNo'),
+    prev:         document.getElementById('flashPrev'),
+    next:         document.getElementById('flashNext'),
+    regen:        document.getElementById('flashRegen'),
+    progressText: document.getElementById('flashProgressText'),
+    progressBar:  document.getElementById('flashProgressBar'),
+    cardIdx:      document.getElementById('flashCardIdx'),
+    cardTotal:    document.getElementById('flashCardTotal'),
+    congrats:     document.getElementById('flashCongrats'),
+    congratsCount: document.getElementById('flashCongratsCount'),
+    genForm:      document.getElementById('flashGenForm'),
+    genBtn:       document.getElementById('flashGenBtn'),
+    count:        document.getElementById('flashCount'),
+  };
+
+  var state = { cards: [], idx: 0, deckId: null };
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function showOnly(el) {
+    [els.empty, els.loading, els.deck].forEach(function (e) { if (e) e.style.display = 'none'; });
+    if (el) el.style.display = (el === els.deck) ? 'block' : 'block';
+    els.error.style.display = 'none';
+  }
+
+  function showError(msg) {
+    els.error.textContent = msg;
+    els.error.style.display = 'block';
+  }
+
+  function renderProgress() {
+    var total = state.cards.length;
+    var mastered = state.cards.filter(function (c) { return c.mastered; }).length;
+    els.progressText.textContent = mastered + ' / ' + total + ' mastered';
+    els.cardTotal.textContent = total;
+    var pct = total ? Math.round((mastered / total) * 100) : 0;
+    els.progressBar.style.width = pct + '%';
+    if (total > 0 && mastered === total) {
+      els.congrats.style.display = 'block';
+      els.congratsCount.textContent = total;
+    } else {
+      els.congrats.style.display = 'none';
+    }
+  }
+
+  function renderCard() {
+    if (!state.cards.length) return;
+    if (state.idx < 0) state.idx = 0;
+    if (state.idx >= state.cards.length) state.idx = state.cards.length - 1;
+    var card = state.cards[state.idx];
+    els.front.textContent = card.front;
+    els.back.textContent  = card.back;
+    els.cardIdx.textContent = state.idx + 1;
+    els.card.classList.remove('is-flipped');
+    els.card.classList.toggle('is-mastered', !!card.mastered);
+  }
+
+  function flip() { els.card.classList.toggle('is-flipped'); }
+
+  function setMastered(value) {
+    var card = state.cards[state.idx];
+    if (!card) return;
+    if (!!card.mastered === !!value) {
+      // Idempotent — no server call needed
+      els.card.classList.toggle('is-mastered', !!value);
+      return;
+    }
+    fetch('/lectures/' + lectureId + '/flashcards/' + card.id + '/master', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+      body: JSON.stringify({ mastered: !!value }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.success) {
+          card.mastered = !!d.mastered;
+          renderCard();
+          renderProgress();
+          if (value && state.idx < state.cards.length - 1) {
+            state.idx += 1;
+            renderCard();
+          }
+        }
+      })
+      .catch(function () { /* swallow */ });
+  }
+
+  function loadDeck() {
+    showOnly(els.loading);
+    fetch('/lectures/' + lectureId + '/flashcards', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.success) { showError('Could not load your deck.'); showOnly(els.empty); return; }
+        if (!d.deck || !d.cards.length) { showOnly(els.empty); return; }
+        state.cards = d.cards;
+        state.idx = 0;
+        state.deckId = d.deck.id;
+        showOnly(els.deck);
+        renderCard();
+        renderProgress();
+      })
+      .catch(function () { showOnly(els.empty); });
+  }
+
+  function generateDeck() {
+    var n = parseInt((els.count && els.count.value) || '15', 10);
+    showOnly(els.loading);
+    els.genBtn.disabled = true;
+    fetch('/lectures/' + lectureId + '/flashcards/generate', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+      body: JSON.stringify({ count: n }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        els.genBtn.disabled = false;
+        if (!d || !d.success) {
+          showError(d && d.error ? d.error : 'Failed to generate a deck. Please try again.');
+          showOnly(state.cards.length ? els.deck : els.empty);
+          return;
+        }
+        state.cards = d.cards;
+        state.idx = 0;
+        state.deckId = d.deckId;
+        showOnly(els.deck);
+        renderCard();
+        renderProgress();
+      })
+      .catch(function (e) {
+        els.genBtn.disabled = false;
+        showError('Network error: ' + e.message);
+        showOnly(state.cards.length ? els.deck : els.empty);
+      });
+  }
+
+  // Wire up events
+  els.flip.addEventListener('click', flip);
+  els.flipBack.addEventListener('click', flip);
+  els.masterYes.addEventListener('click', function () { setMastered(true); });
+  els.masterNo.addEventListener('click',  function () { setMastered(false); });
+  els.prev.addEventListener('click', function () { if (state.idx > 0) { state.idx -= 1; renderCard(); } });
+  els.next.addEventListener('click', function () { if (state.idx < state.cards.length - 1) { state.idx += 1; renderCard(); } });
+  els.regen.addEventListener('click', function () {
+    if (confirm('Regenerate this deck? This will replace your current deck and reset progress.')) {
+      generateDeck();
+    }
+  });
+  els.genForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (state.cards.length) {
+      if (!confirm('You already have a deck. Generating will replace it and reset progress. Continue?')) return;
+    }
+    generateDeck();
+  });
+
+  // Lazy load when the Flashcards tab is first opened
+  var loaded = false;
+  $('a[href="#tab-flashcards"]').on('shown.bs.tab', function () {
+    if (!loaded) { loaded = true; loadDeck(); }
+  });
+})();
+</script>

@@ -1,0 +1,33 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="card shadow-lg border-0">
+        <div class="card-body p-5">
+          <div class="text-center mb-4">
+            <i class="fas fa-envelope-open-text fa-3x text-info mb-3"></i>
+            <h2 class="font-weight-bold">Verify Your Email</h2>
+            <p class="text-muted">We sent a 6-digit code to your email. Enter it below to complete registration.</p>
+          </div>
+
+          <form action="/signup/verify" method="POST" id="verifyForm">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <div class="form-group">
+              <label for="code"><i class="fas fa-key mr-1"></i>Verification Code</label>
+              <input type="text" class="form-control form-control-lg text-center font-weight-bold" id="code" name="code" placeholder="000000" maxlength="6" pattern="\d{6}" required autofocus style="letter-spacing: 8px; font-size: 1.5rem;">
+            </div>
+
+            <button type="submit" class="btn btn-info btn-lg btn-block" id="verifyBtn">
+              <i class="fas fa-check-circle mr-2"></i>Verify & Create Account
+            </button>
+          </form>
+
+          <hr>
+          <p class="text-center text-muted small mb-0">
+            Didn't receive the code? <a href="/signup">Go back</a> and try again.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

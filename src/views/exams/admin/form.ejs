@@ -1,0 +1,256 @@
+<%- include('../../partials/navbar') %>
+
+<% const isEdit = !!sample; %>
+<% const formAction = (isEdit ? '/exams/admin/' + sample.id + '/update' : '/exams/admin/create') + '?_csrf=' + encodeURIComponent(csrfToken); %>
+
+<div class="container py-4">
+  <a href="/exams/admin/manage" class="text-muted small d-inline-block mb-2"><i class="fas fa-arrow-left mr-1"></i>Back to manage</a>
+  <h1 class="h3 mb-4">
+    <i class="fas <%= isEdit ? 'fa-edit' : 'fa-plus' %> mr-2" style="color:#fcd34d;"></i>
+    <%= isEdit ? 'Edit Exam Sample' : 'New Exam Sample' %>
+  </h1>
+
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm exam-glass-card mb-4">
+        <div class="card-body p-4">
+          <form action="<%= formAction %>" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <div class="form-group">
+              <label>Title <span class="text-danger">*</span></label>
+              <input type="text" name="title" class="form-control exam-input" required maxlength="255"
+                     value="<%= isEdit ? sample.title : '' %>" placeholder="e.g. CSE-202 Midterm Sample (Spring 2024)">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label>Exam Type <span class="text-danger">*</span></label>
+                <select name="exam_type" class="form-control exam-input">
+                  <% const t = isEdit ? sample.exam_type : 'midterm'; %>
+                  <option value="midterm" <%= t === 'midterm' ? 'selected' : '' %>>Midterm</option>
+                  <option value="final"   <%= t === 'final'   ? 'selected' : '' %>>Final</option>
+                  <option value="quiz"    <%= t === 'quiz'    ? 'selected' : '' %>>Quiz</option>
+                  <option value="other"   <%= t === 'other'   ? 'selected' : '' %>>Other</option>
+                </select>
+              </div>
+              <div class="form-group col-md-6">
+                <label>Subject / Course <small class="text-muted">(optional)</small></label>
+                <input type="text" name="subject" class="form-control exam-input"
+                       value="<%= isEdit && sample.subject ? sample.subject : '' %>" placeholder="e.g. Data Structures">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Description</label>
+              <textarea name="description" class="form-control exam-input" rows="3" placeholder="Short blurb students will see on the card"><%= isEdit && sample.description ? sample.description : '' %></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label>Icon (FontAwesome class)</label>
+                <input type="text" name="icon" class="form-control exam-input" id="iconInput"
+                       value="<%= isEdit ? sample.icon : 'fa-file-signature' %>" placeholder="fa-file-signature">
+                <small class="form-text text-muted">e.g. <code>fa-pen-ruler</code>, <code>fa-graduation-cap</code>, <code>fa-bolt</code></small>
+              </div>
+              <div class="form-group col-md-6">
+                <label>Card Color</label>
+                <div class="d-flex align-items-center">
+                  <input type="color" name="color" id="colorInput" class="form-control form-control-color mr-2" style="width: 60px; height: 38px; padding: 4px;" value="<%= isEdit ? sample.color : '#F59E0B' %>">
+                  <input type="text" id="colorText" class="form-control exam-input" value="<%= isEdit ? sample.color : '#F59E0B' %>" pattern="^#[0-9A-Fa-f]{6}$">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Sample Exam Files <small class="text-muted">(PDF, Word, PowerPoint, Excel, text — multiple files supported)</small></label>
+              <div class="dropzone-area" id="dropzone">
+                <input type="file" name="pdfs" id="pdfInput" multiple
+                       accept=".pdf,.docx,.ppt,.pptx,.xlsx,.odt,.odp,.ods,.rtf,.csv,.html,.htm,.txt,.md"
+                       hidden>
+                <div class="dropzone-content">
+                  <i class="fas fa-cloud-upload-alt fa-3x mb-3" style="color:#fcd34d;"></i>
+                  <h5 class="mb-2">Drop sample exam files here or click to browse</h5>
+                  <p class="text-muted mb-1">The AI will read these and mimic their style when generating practice questions.</p>
+                  <p class="text-muted small mb-0">Up to 50 MB each · text extracted automatically</p>
+                </div>
+              </div>
+              <div id="fileList" class="mt-3"></div>
+              <div id="fileCount" class="text-muted small mt-2"></div>
+            </div>
+
+            <div class="form-group">
+              <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" id="isActive" name="is_active" value="1" <%= !isEdit || sample.is_active ? 'checked' : '' %>>
+                <label class="custom-control-label" for="isActive">Active (visible to students)</label>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <a href="/exams/admin/manage" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-exam-cta"><i class="fas fa-save mr-2"></i><%= isEdit ? 'Save Changes' : 'Create Sample' %></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm exam-glass-card mb-4">
+        <div class="card-body">
+          <h6 class="text-muted text-uppercase small mb-3">Card Preview</h6>
+          <div class="exam-card">
+            <div class="exam-card-banner" id="previewBanner" style="background: linear-gradient(135deg, <%= isEdit ? sample.color : '#F59E0B' %>, <%= isEdit ? sample.color : '#F59E0B' %>aa);">
+              <i class="fas <%= isEdit ? sample.icon : 'fa-file-signature' %>" id="previewIcon"></i>
+              <span class="exam-card-badge" id="previewType"><%= isEdit ? sample.exam_type.toUpperCase() : 'MIDTERM' %></span>
+            </div>
+            <div class="exam-card-body">
+              <h4 class="exam-card-title" id="previewTitle"><%= isEdit ? sample.title : 'Sample Title' %></h4>
+              <p class="exam-card-desc" id="previewDesc"><%= isEdit && sample.description ? sample.description : 'Description preview will appear here.' %></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <% if (isEdit && sources && sources.length > 0) { %>
+        <div class="card border-0 shadow-sm exam-glass-card">
+          <div class="card-body">
+            <h6 class="text-muted text-uppercase small mb-3"><i class="fas fa-folder-open mr-1"></i> Uploaded Files</h6>
+            <ul class="list-unstyled mb-0">
+              <% sources.forEach(function(src) { const chars = Number(src.extracted_chars || 0); %>
+                <li class="py-2 border-bottom">
+                  <div class="d-flex align-items-center">
+                    <i class="fas fa-file-pdf mr-2 text-danger"></i>
+                    <div class="flex-grow-1 small text-truncate" title="<%= src.filename %>"><%= src.filename %></div>
+                    <form action="/exams/admin/source/<%= src.id %>/delete" method="POST" class="ml-2" onsubmit="return confirm('Delete this source file?')">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Delete"><i class="fas fa-times"></i></button>
+                    </form>
+                  </div>
+                  <div class="small mt-1 pl-4">
+                    <% if (chars > 0) { %>
+                      <span class="text-success"><i class="fas fa-check-circle mr-1"></i><%= chars.toLocaleString() %> chars extracted</span>
+                    <% } else { %>
+                      <span class="text-danger"><i class="fas fa-exclamation-triangle mr-1"></i>No text extracted. Try a text-based PDF or convert the file.</span>
+                    <% } %>
+                  </div>
+                </li>
+              <% }); %>
+            </ul>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var titleInput = document.querySelector('input[name="title"]');
+  var descInput  = document.querySelector('textarea[name="description"]');
+  var typeInput  = document.querySelector('select[name="exam_type"]');
+  var iconInput  = document.getElementById('iconInput');
+  var colorInput = document.getElementById('colorInput');
+  var colorText  = document.getElementById('colorText');
+
+  var previewTitle  = document.getElementById('previewTitle');
+  var previewDesc   = document.getElementById('previewDesc');
+  var previewIcon   = document.getElementById('previewIcon');
+  var previewBanner = document.getElementById('previewBanner');
+  var previewType   = document.getElementById('previewType');
+
+  function updatePreview() {
+    if (titleInput.value)  previewTitle.textContent = titleInput.value;
+    previewDesc.textContent = descInput.value || 'Description preview will appear here.';
+    previewIcon.className = 'fas ' + (iconInput.value || 'fa-file-signature');
+    previewType.textContent = (typeInput.value || 'midterm').toUpperCase();
+    var c = colorInput.value || '#F59E0B';
+    previewBanner.style.background = 'linear-gradient(135deg, ' + c + ', ' + c + 'aa)';
+  }
+
+  [titleInput, descInput, typeInput, iconInput, colorInput].forEach(function(el) {
+    el.addEventListener('input', updatePreview);
+    el.addEventListener('change', updatePreview);
+  });
+  colorInput.addEventListener('input', function() { colorText.value = colorInput.value.toUpperCase(); updatePreview(); });
+  colorText.addEventListener('input', function() {
+    if (/^#[0-9A-Fa-f]{6}$/.test(colorText.value)) { colorInput.value = colorText.value; updatePreview(); }
+  });
+
+  // Dropzone — same accumulator pattern as lectures form
+  var dropzone   = document.getElementById('dropzone');
+  var fileInput  = document.getElementById('pdfInput');
+  var fileList   = document.getElementById('fileList');
+  var fileCount  = document.getElementById('fileCount');
+  var selectedFiles = [];
+
+  function syncInput() {
+    var dt = new DataTransfer();
+    selectedFiles.forEach(function(f) { dt.items.add(f); });
+    fileInput.files = dt.files;
+  }
+
+  function fileKey(f) { return f.name + ':' + f.size + ':' + f.lastModified; }
+
+  var ALLOWED_RE = /\.(pdf|docx|ppt|pptx|xlsx|odt|odp|ods|rtf|csv|html|htm|txt|md)$/i;
+
+  function renderFiles() {
+    fileList.innerHTML = '';
+    selectedFiles.forEach(function(f, i) {
+      var div = document.createElement('div');
+      div.className = 'dropzone-file';
+      div.innerHTML =
+        '<i class="fas fa-file mr-2" style="color:#fcd34d;"></i>' +
+        '<span class="flex-grow-1 text-truncate" title="' + f.name + '">' + f.name + '</span>' +
+        '<small class="text-muted mr-2">' + Math.round(f.size / 1024) + ' KB</small>' +
+        '<button type="button" class="btn btn-sm btn-link text-danger p-0 dz-remove" data-i="' + i + '" title="Remove"><i class="fas fa-times"></i></button>';
+      fileList.appendChild(div);
+    });
+    fileCount.textContent = selectedFiles.length
+      ? selectedFiles.length + ' file' + (selectedFiles.length === 1 ? '' : 's') + ' ready to upload'
+      : '';
+    fileList.querySelectorAll('.dz-remove').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        selectedFiles.splice(parseInt(btn.dataset.i, 10), 1);
+        syncInput();
+        renderFiles();
+      });
+    });
+  }
+
+  function addFiles(fileListInput) {
+    var existing = new Set(selectedFiles.map(fileKey));
+    var rejected = [];
+    Array.from(fileListInput).forEach(function(f) {
+      if (!ALLOWED_RE.test(f.name)) { rejected.push(f.name); return; }
+      if (existing.has(fileKey(f))) return;
+      selectedFiles.push(f);
+      existing.add(fileKey(f));
+    });
+    syncInput();
+    renderFiles();
+    if (rejected.length) {
+      alert('Unsupported file type(s): ' + rejected.join(', '));
+    }
+  }
+
+  dropzone.addEventListener('click', function(e) {
+    if (e.target.closest('button')) return;
+    fileInput.click();
+  });
+  fileInput.addEventListener('change', function() {
+    addFiles(fileInput.files);
+    fileInput.value = '';
+    syncInput();
+  });
+  ['dragenter', 'dragover'].forEach(function(ev) {
+    dropzone.addEventListener(ev, function(e) { e.preventDefault(); dropzone.classList.add('drag-over'); });
+  });
+  ['dragleave', 'drop'].forEach(function(ev) {
+    dropzone.addEventListener(ev, function(e) { e.preventDefault(); dropzone.classList.remove('drag-over'); });
+  });
+  dropzone.addEventListener('drop', function(e) {
+    addFiles(e.dataTransfer.files);
+  });
+})();
+</script>

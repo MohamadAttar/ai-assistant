@@ -1,0 +1,424 @@
+<%- include('../partials/navbar') %>
+
+<div class="container py-4">
+  <h1 class="h3 mb-4"><i class="fas fa-search mr-2 text-success"></i>New Code Review</h1>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <p class="text-muted mb-4">Submit your code below and our AI will provide a detailed review covering quality, bugs, performance, security, and best practices.</p>
+
+      <form id="reviewForm" action="/reviews" method="POST" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="skip_mismatch" id="skipMismatch" value="">
+
+        <!-- Searchable Language Selector -->
+        <div class="form-group">
+          <label for="languageSearch"><i class="fas fa-globe mr-1"></i>Programming Language</label>
+          <div class="language-search-wrapper">
+            <input
+              type="text"
+              class="form-control"
+              id="languageSearch"
+              placeholder="Search for a language (e.g. Python, Java, C++)..."
+              autocomplete="off"
+            >
+            <input type="hidden" name="language" id="languageValue" value="">
+            <div class="language-dropdown" id="languageDropdown">
+              <% allLanguages.forEach(function(lang) { %>
+                <div class="language-option" data-value="<%= lang %>">
+                  <i class="fas fa-code mr-2 text-muted"></i><%= lang %>
+                </div>
+              <% }); %>
+            </div>
+            <div class="selected-badge" id="selectedBadge" style="display: none;">
+              <span id="selectedLangText"></span>
+              <button type="button" class="badge-close" id="clearLang">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Language Mismatch Warning -->
+        <div class="mismatch-warning" id="langMismatchAlert" style="display: none;">
+          <div class="mismatch-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+          <div class="mismatch-body">
+            <strong>Language Mismatch Detected</strong>
+            <p id="mismatchMessage" class="mb-2"></p>
+            <p class="text-muted small mb-3">
+              <i class="fas fa-info-circle mr-1"></i>Proceeding with a mismatched language may result in a less accurate review.
+            </p>
+            <div>
+              <button type="button" class="btn btn-warning btn-sm" id="proceedAnyway">
+                <i class="fas fa-forward mr-1"></i>Proceed Anyway
+              </button>
+              <button type="button" class="btn btn-success btn-sm ml-2" id="changeLanguage">
+                <i class="fas fa-exchange-alt mr-1"></i>Change Language
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="code_input"><i class="fas fa-code mr-1"></i>Your Code</label>
+          <textarea class="form-control" id="code_input" name="code_input" rows="18" style="font-family: 'Courier New', monospace; font-size: 0.9rem; tab-size: 4;" placeholder="Paste your code here..." required></textarea>
+        </div>
+
+        <div class="d-flex justify-content-between">
+          <a href="/reviews" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i>Back</a>
+          <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+            <i class="fas fa-robot mr-2"></i>Get AI Review
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ── Language Search Dropdown ──────────────────────────── */
+  .language-search-wrapper {
+    position: relative;
+  }
+  .language-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    max-height: 260px;
+    overflow-y: auto;
+    background: var(--bg-elevated);
+    border: 1px solid var(--glass-border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .language-dropdown.show {
+    display: block;
+  }
+  .language-option {
+    padding: 0.55rem 1rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    transition: background 0.15s, color 0.15s;
+  }
+  .language-option:hover,
+  .language-option.highlighted {
+    background: rgba(0,212,255,0.08);
+    color: var(--cyan-bright);
+  }
+  .language-option.hidden {
+    display: none;
+  }
+  .selected-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0.35rem 0.75rem;
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: #fff;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .badge-close {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    opacity: 0.8;
+  }
+  .badge-close:hover {
+    opacity: 1;
+  }
+
+  /* ── Mismatch warning card ──────────────────────────── */
+  .mismatch-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-left: 5px solid var(--warning);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(245,158,11,0.1);
+    animation: slideDown 0.3s ease-out;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .mismatch-icon {
+    font-size: 1.5rem;
+    color: var(--warning);
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .mismatch-body {
+    flex: 1;
+  }
+  .mismatch-body strong {
+    color: var(--warning);
+    font-size: 1rem;
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+
+  /* ── Loading spinner on submit ───────────────────────── */
+  .btn-loading {
+    pointer-events: none;
+    opacity: 0.8;
+  }
+  .btn-loading .fa-robot {
+    display: none;
+  }
+  .btn-loading::before {
+    content: '';
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ── Scrollbar styling for dropdown ──────────────────── */
+  .language-dropdown::-webkit-scrollbar {
+    width: 6px;
+  }
+  .language-dropdown::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 3px;
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput    = document.getElementById('languageSearch');
+  const hiddenInput    = document.getElementById('languageValue');
+  const dropdown       = document.getElementById('languageDropdown');
+  const options        = dropdown.querySelectorAll('.language-option');
+  const selectedBadge  = document.getElementById('selectedBadge');
+  const selectedText   = document.getElementById('selectedLangText');
+  const clearBtn       = document.getElementById('clearLang');
+  const form           = document.getElementById('reviewForm');
+  const submitBtn      = document.getElementById('submitBtn');
+  const codeInput      = document.getElementById('code_input');
+  const mismatchAlert  = document.getElementById('langMismatchAlert');
+  const mismatchMsg    = document.getElementById('mismatchMessage');
+  const proceedBtn     = document.getElementById('proceedAnyway');
+  const changeLangBtn  = document.getElementById('changeLanguage');
+  const skipMismatch   = document.getElementById('skipMismatch');
+  const csrfToken      = document.querySelector('meta[name="csrf-token"]')?.content
+                       || document.querySelector('input[name="_csrf"]')?.value;
+
+  let highlightIndex = -1;
+  let mismatchConfirmed = false;
+
+  // ── Show dropdown on focus ────────────────────────────
+  searchInput.addEventListener('focus', function() {
+    dropdown.classList.add('show');
+    filterOptions(this.value);
+  });
+
+  // ── Filter as user types ──────────────────────────────
+  searchInput.addEventListener('input', function() {
+    dropdown.classList.add('show');
+    filterOptions(this.value);
+    highlightIndex = -1;
+    mismatchConfirmed = false;
+    skipMismatch.value = '';
+  });
+
+  // ── Keyboard navigation ───────────────────────────────
+  searchInput.addEventListener('keydown', function(e) {
+    const visible = getVisibleOptions();
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      highlightIndex = Math.min(highlightIndex + 1, visible.length - 1);
+      updateHighlight(visible);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      highlightIndex = Math.max(highlightIndex - 1, 0);
+      updateHighlight(visible);
+    } else if (e.key === 'Enter' && highlightIndex >= 0) {
+      e.preventDefault();
+      selectLanguage(visible[highlightIndex].dataset.value);
+    } else if (e.key === 'Escape') {
+      dropdown.classList.remove('show');
+    }
+  });
+
+  // ── Click on option ───────────────────────────────────
+  options.forEach(function(opt) {
+    opt.addEventListener('click', function() {
+      selectLanguage(this.dataset.value);
+    });
+  });
+
+  // ── Close dropdown on outside click ───────────────────
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.language-search-wrapper')) {
+      dropdown.classList.remove('show');
+    }
+  });
+
+  // ── Clear selection ───────────────────────────────────
+  clearBtn.addEventListener('click', function() {
+    hiddenInput.value = '';
+    searchInput.value = '';
+    searchInput.style.display = '';
+    selectedBadge.style.display = 'none';
+    mismatchAlert.style.display = 'none';
+    mismatchConfirmed = false;
+    skipMismatch.value = '';
+    searchInput.focus();
+  });
+
+  // ── Proceed anyway (mismatch) ─────────────────────────
+  proceedBtn.addEventListener('click', function() {
+    mismatchConfirmed = true;
+    skipMismatch.value = '1';
+    mismatchAlert.style.display = 'none';
+    form.submit();
+    submitBtn.classList.add('btn-loading');
+    submitBtn.textContent = 'Analyzing...';
+  });
+
+  // ── Change language (mismatch) ────────────────────────
+  changeLangBtn.addEventListener('click', function() {
+    mismatchAlert.style.display = 'none';
+    clearBtn.click();
+  });
+
+  // ── Form submit with validation ───────────────────────
+  form.addEventListener('submit', function(e) {
+    // Validate language is selected
+    if (!hiddenInput.value) {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.classList.add('is-invalid');
+      return;
+    }
+    searchInput.classList.remove('is-invalid');
+
+    // Validate code is not empty
+    if (!codeInput.value.trim()) {
+      e.preventDefault();
+      codeInput.focus();
+      codeInput.classList.add('is-invalid');
+      return;
+    }
+    codeInput.classList.remove('is-invalid');
+
+    // If already confirmed mismatch, let it go
+    if (mismatchConfirmed || skipMismatch.value === '1') {
+      submitBtn.classList.add('btn-loading');
+      submitBtn.textContent = 'Analyzing...';
+      return;
+    }
+
+    // Check language match via API before submitting
+    const code = codeInput.value.trim();
+    if (code.length < 10) {
+      // Too short to detect — just submit
+      submitBtn.classList.add('btn-loading');
+      submitBtn.textContent = 'Analyzing...';
+      return;
+    }
+
+    e.preventDefault();
+    submitBtn.classList.add('btn-loading');
+    submitBtn.textContent = 'Checking language...';
+
+    fetch('/api/detect-language', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': csrfToken,
+      },
+      body: JSON.stringify({
+        code: code,
+        language: hiddenInput.value,
+      }),
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.match) {
+        // Language matches — submit form
+        mismatchConfirmed = true;
+        submitBtn.textContent = 'Analyzing...';
+        form.submit();
+      } else {
+        // Mismatch — show warning
+        submitBtn.classList.remove('btn-loading');
+        submitBtn.innerHTML = '<i class="fas fa-robot mr-2"></i>Get AI Review';
+        mismatchMsg.textContent = data.message;
+        mismatchAlert.style.display = 'block';
+        mismatchAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    })
+    .catch(function() {
+      // API error — submit anyway
+      mismatchConfirmed = true;
+      form.submit();
+    });
+  });
+
+  // ── Helper functions ──────────────────────────────────
+  function selectLanguage(value) {
+    hiddenInput.value = value;
+    searchInput.value = '';
+    searchInput.style.display = 'none';
+    selectedText.textContent = value;
+    selectedBadge.style.display = 'inline-flex';
+    dropdown.classList.remove('show');
+    mismatchAlert.style.display = 'none';
+    mismatchConfirmed = false;
+    skipMismatch.value = '';
+    highlightIndex = -1;
+  }
+
+  function filterOptions(query) {
+    const q = query.toLowerCase().trim();
+    options.forEach(function(opt) {
+      const name = opt.dataset.value.toLowerCase();
+      if (!q || name.includes(q)) {
+        opt.classList.remove('hidden');
+      } else {
+        opt.classList.add('hidden');
+      }
+    });
+    highlightIndex = -1;
+  }
+
+  function getVisibleOptions() {
+    return Array.from(options).filter(function(o) {
+      return !o.classList.contains('hidden');
+    });
+  }
+
+  function updateHighlight(visible) {
+    options.forEach(function(o) { o.classList.remove('highlighted'); });
+    if (visible[highlightIndex]) {
+      visible[highlightIndex].classList.add('highlighted');
+      visible[highlightIndex].scrollIntoView({ block: 'nearest' });
+    }
+  }
+});
+</script>

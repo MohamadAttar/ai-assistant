@@ -1,0 +1,117 @@
+<%- include('../partials/navbar') %>
+
+<!-- ============================================================
+     EXAM HUB — Distinct gold/amber theme to stand apart from
+     the cyan/violet Lectures section. Same primitives, new mood.
+============================================================ -->
+<section class="exam-hub-hero">
+  <div class="exam-hub-orb exam-orb-1"></div>
+  <div class="exam-hub-orb exam-orb-2"></div>
+  <div class="exam-hub-grid-overlay"></div>
+
+  <div class="container py-5 position-relative">
+    <div class="d-flex flex-wrap align-items-end justify-content-between">
+      <div>
+        <span class="exam-hub-pill mb-2">
+          <i class="fas fa-bolt mr-1"></i> NEW · AI Exam Generator
+        </span>
+        <h1 class="exam-hub-title">Exam Hub</h1>
+        <p class="exam-hub-subtitle">
+          Pick a sample midterm or final uploaded by your instructor and let the
+          AI craft <strong>fresh practice questions</strong> in the exact same
+          style — as many as you want, as hard as you want.
+        </p>
+      </div>
+      <% if (currentUser && currentUser.role === 'admin') { %>
+        <a href="/exams/admin/manage" class="btn btn-exam-admin mt-3">
+          <i class="fas fa-cog mr-2"></i>Manage Samples
+        </a>
+      <% } %>
+    </div>
+
+    <div class="exam-hub-stats">
+      <div class="exam-hub-stat">
+        <div class="exam-hub-stat-num"><%= grouped.midterm.length %></div>
+        <div class="exam-hub-stat-label">Midterms</div>
+      </div>
+      <div class="exam-hub-stat">
+        <div class="exam-hub-stat-num"><%= grouped.final.length %></div>
+        <div class="exam-hub-stat-label">Finals</div>
+      </div>
+      <div class="exam-hub-stat">
+        <div class="exam-hub-stat-num"><%= grouped.quiz.length + grouped.other.length %></div>
+        <div class="exam-hub-stat-label">Quizzes / Other</div>
+      </div>
+      <div class="exam-hub-stat">
+        <div class="exam-hub-stat-num">∞</div>
+        <div class="exam-hub-stat-label">AI Questions</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+  <% if (!samples || samples.length === 0) { %>
+    <div class="exam-empty-state text-center py-5">
+      <div class="exam-empty-icon mb-4"><i class="fas fa-file-signature"></i></div>
+      <h3 class="mb-2">No sample exams yet</h3>
+      <p class="text-muted mb-4">Once your instructor uploads a sample midterm or final, you'll be able to generate AI-powered practice questions here.</p>
+      <% if (currentUser && currentUser.role === 'admin') { %>
+        <a href="/exams/admin/new" class="btn btn-exam-cta"><i class="fas fa-plus mr-2"></i>Upload the first sample</a>
+      <% } %>
+    </div>
+  <% } else { %>
+    <%
+      const sections = [
+        { label: 'Sample Midterms',     icon: 'fa-pen-ruler',      items: grouped.midterm },
+        { label: 'Sample Finals',       icon: 'fa-graduation-cap', items: grouped.final },
+        { label: 'Quizzes',             icon: 'fa-bolt',           items: grouped.quiz },
+        { label: 'Other Practice',      icon: 'fa-clipboard-list', items: grouped.other },
+      ];
+    %>
+    <% sections.forEach(function(section) { %>
+      <% if (section.items.length === 0) return; %>
+      <div class="mb-5">
+        <div class="exam-section-header">
+          <div class="exam-section-icon"><i class="fas <%= section.icon %>"></i></div>
+          <div>
+            <h2 class="exam-section-title"><%= section.label %></h2>
+            <div class="exam-section-sub"><%= section.items.length %> sample<%= section.items.length === 1 ? '' : 's' %> available</div>
+          </div>
+        </div>
+        <div class="row">
+          <% section.items.forEach(function(sample) { %>
+            <div class="col-md-6 col-lg-4 mb-4">
+              <a href="/exams/<%= sample.id %>" class="exam-card-link">
+                <div class="exam-card h-100">
+                  <div class="exam-card-banner" style="background: linear-gradient(135deg, <%= sample.color %>, <%= sample.color %>aa);">
+                    <div class="exam-card-banner-pattern"></div>
+                    <i class="fas <%= sample.icon || 'fa-file-signature' %>"></i>
+                    <span class="exam-card-badge"><%= sample.exam_type.toUpperCase() %></span>
+                  </div>
+                  <div class="exam-card-body">
+                    <h4 class="exam-card-title"><%= sample.title %></h4>
+                    <% if (sample.subject) { %>
+                      <div class="exam-card-subject"><i class="fas fa-book mr-1"></i><%= sample.subject %></div>
+                    <% } %>
+                    <p class="exam-card-desc">
+                      <%= sample.description ? (sample.description.length > 110 ? sample.description.substring(0,110) + '…' : sample.description) : 'Open this sample to generate fresh AI practice questions in the same style.' %>
+                    </p>
+                    <div class="exam-card-footer">
+                      <span class="exam-card-sources">
+                        <i class="fas fa-paperclip mr-1"></i><%= sample.source_count || 0 %> file<%= Number(sample.source_count) === 1 ? '' : 's' %>
+                      </span>
+                      <span class="exam-card-cta">
+                        Generate <i class="fas fa-arrow-right ml-1"></i>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+    <% }); %>
+  <% } %>
+</div>

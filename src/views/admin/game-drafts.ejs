@@ -1,0 +1,62 @@
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-md-2">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white"><h6 class="mb-0"><i class="fas fa-shield-alt mr-1"></i>Admin</h6></div>
+        <div class="list-group list-group-flush">
+          <a href="/admin/analytics" class="list-group-item list-group-item-action"><i class="fas fa-chart-bar mr-2"></i>Analytics</a>
+          <a href="/admin/game/cses" class="list-group-item list-group-item-action"><i class="fas fa-seedling mr-2"></i>Import (CSES)</a>
+          <a href="/admin/game/import" class="list-group-item list-group-item-action"><i class="fas fa-download mr-2"></i>Import (Codeforces)</a>
+          <a href="/admin/game/drafts" class="list-group-item list-group-item-action active"><i class="fas fa-pen-nib mr-2"></i>Pending drafts</a>
+          <% adminTables.forEach(function(t) { %>
+            <a href="/admin/<%= t %>" class="list-group-item list-group-item-action"><i class="fas fa-table mr-2"></i><%= t %></a>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-10">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h4 mb-0"><i class="fas fa-pen-nib mr-2 text-primary"></i>Pending drafts</h1>
+        <a href="/admin/game/import" class="btn btn-outline-primary btn-sm"><i class="fas fa-download mr-1"></i>Import new</a>
+      </div>
+
+      <% if (drafts.length === 0) { %>
+        <div class="alert alert-info">No drafts pending review. Use <strong>Import (Codeforces)</strong> to add one.</div>
+      <% } else { %>
+        <div class="card border-0 shadow-sm">
+          <table class="table table-hover mb-0">
+            <thead class="thead-light">
+              <tr>
+                <th>Title</th>
+                <th>Source</th>
+                <th>CF&nbsp;ID</th>
+                <th>Difficulty</th>
+                <th>Points</th>
+                <th>Created</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% drafts.forEach(function (q) { %>
+                <tr>
+                  <td><a href="/admin/game/draft/<%= q.question_id %>"><%= q.title %></a></td>
+                  <td><span class="badge badge-secondary"><%= q.source %></span></td>
+                  <td><code><%= q.codeforces_id || '—' %></code></td>
+                  <td><%= q.difficulty_level %></td>
+                  <td><%= q.points %></td>
+                  <td class="small text-muted"><%= new Date(q.created_at).toLocaleString() %></td>
+                  <td class="text-right">
+                    <a href="/admin/game/draft/<%= q.question_id %>" class="btn btn-sm btn-outline-primary">Review</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

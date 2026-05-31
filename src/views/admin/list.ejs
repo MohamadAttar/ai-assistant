@@ -1,0 +1,93 @@
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-2">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white"><h6 class="mb-0"><i class="fas fa-shield-alt mr-1"></i>Admin</h6></div>
+        <div class="list-group list-group-flush">
+          <a href="/admin/analytics" class="list-group-item list-group-item-action">
+            <i class="fas fa-chart-bar mr-2"></i>Analytics
+          </a>
+          <a href="/admin/game/import" class="list-group-item list-group-item-action">
+            <i class="fas fa-download mr-2"></i>Import (Codeforces)
+          </a>
+          <a href="/admin/game/drafts" class="list-group-item list-group-item-action">
+            <i class="fas fa-pen-nib mr-2"></i>Pending drafts
+          </a>
+          <% tables.forEach(function(t) { %>
+            <a href="/admin/<%= t %>" class="list-group-item list-group-item-action <%= tableName === t ? 'active' : '' %>">
+              <i class="fas fa-table mr-2"></i><%= t %>
+            </a>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-md-10">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0"><i class="fas fa-table mr-2"></i><%= config.label %></h1>
+        <% if (config.editColumns.length > 0) { %>
+          <a href="/admin/<%= tableName %>/new" class="btn btn-primary btn-sm"><i class="fas fa-plus mr-1"></i>New Record</a>
+        <% } %>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+          <% if (records.length === 0) { %>
+            <p class="text-muted text-center py-4 mb-0">No records found.</p>
+          <% } else { %>
+            <div class="table-responsive">
+              <table class="table table-hover table-sm mb-0">
+                <thead class="thead-dark">
+                  <tr>
+                    <% config.listColumns.forEach(function(col) { %>
+                      <th><%= col %></th>
+                    <% }); %>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% records.forEach(function(record) { %>
+                    <tr>
+                      <% config.listColumns.forEach(function(col) { %>
+                        <td>
+                          <% var val = record[col]; %>
+                          <% if (val === null || val === undefined) { %>
+                            <span class="text-muted">—</span>
+                          <% } else if (typeof val === 'boolean' || val === 0 || val === 1) { %>
+                            <%= val ? '✅' : '❌' %>
+                          <% } else if (String(val).length > 50) { %>
+                            <%= String(val).substring(0, 50) %>...
+                          <% } else { %>
+                            <%= val %>
+                          <% } %>
+                        </td>
+                      <% }); %>
+                      <td>
+                        <a href="/admin/<%= tableName %>/<%= record[config.primaryKey] %>" class="btn btn-xs btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
+                        <% if (config.editColumns.length > 0) { %>
+                          <a href="/admin/<%= tableName %>/<%= record[config.primaryKey] %>/edit" class="btn btn-xs btn-outline-secondary" title="Edit"><i class="fas fa-edit"></i></a>
+                        <% } %>
+                        <form action="/admin/<%= tableName %>/<%= record[config.primaryKey] %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete this record?')">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <button type="submit" class="btn btn-xs btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></button>
+                        </form>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.btn-xs { padding: 0.15rem 0.4rem; font-size: 0.75rem; }
+</style>

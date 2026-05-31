@@ -1,0 +1,35 @@
+<div style="
+  min-height: calc(100vh - 70px);
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 2rem;
+  position: relative; overflow: hidden;
+">
+  <div style="position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(236,72,153,0.06),transparent 70%);top:-100px;right:-100px;pointer-events:none;"></div>
+  <div style="position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(239,68,68,0.06),transparent 70%);bottom:-80px;left:-80px;pointer-events:none;"></div>
+
+  <div style="position:relative;z-index:1;">
+    <div style="
+      font-size: 8rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      line-height: 1;
+      background: linear-gradient(135deg, #ef4444, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    "><%= typeof statusCode !== 'undefined' ? statusCode : 500 %></div>
+    <h2 style="font-size:1.6rem;margin-bottom:0.75rem;color:var(--text-primary);">
+      <%= typeof title !== 'undefined' ? title : 'Something Went Wrong' %>
+    </h2>
+    <p style="color:var(--text-secondary);max-width:400px;margin:0 auto 1.5rem;">
+      <%= typeof message !== 'undefined' ? message : 'An unexpected error occurred. Please try again.' %>
+    </p>
+    <% if (typeof stack !== 'undefined' && stack) { %>
+      <pre style="text-align:left;background:var(--bg-elevated);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:1.25rem;font-size:0.78rem;overflow-x:auto;max-width:600px;margin:0 auto 1.5rem;color:var(--text-secondary);"><%= stack %></pre>
+    <% } %>
+    <a href="/" class="btn btn-primary">
+      <i class="fas fa-home mr-2"></i>Go Home
+    </a>
+  </div>
+</div>

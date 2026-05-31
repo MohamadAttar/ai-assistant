@@ -1,0 +1,140 @@
+<%- include('partials/navbar') %>
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-bg"></div>
+  <!-- Animated orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <!-- Grid overlay -->
+  <div class="hero-grid-overlay"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      AI-Powered Coding Education Platform
+    </div>
+
+    <h1 class="hero-title">
+      Master Code with<br>
+      <span class="line-gradient">Intelligent AI</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      Write, review, and improve your code with real-time AI feedback.
+      Tackle challenges, study AI-powered lectures, and track your growth.
+    </p>
+
+    <div class="hero-actions">
+      <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
+        <a href="/dashboard" class="btn btn-hero-primary">
+          <i class="fas fa-tachometer-alt mr-2"></i>Go to Dashboard
+        </a>
+        <a href="/game" class="btn btn-hero-outline">
+          <i class="fas fa-gamepad mr-2"></i>Play Challenges
+        </a>
+      <% } else { %>
+        <a href="/signup" class="btn btn-hero-primary">
+          <i class="fas fa-rocket mr-2"></i>Get Started Free
+        </a>
+        <a href="/login" class="btn btn-hero-outline">
+          <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+        </a>
+      <% } %>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat-item">
+        <div class="hero-stat-number">AI</div>
+        <div class="hero-stat-label">Code Reviews</div>
+      </div>
+      <div class="hero-stat-item">
+        <div class="hero-stat-number">∞</div>
+        <div class="hero-stat-label">Challenges</div>
+      </div>
+      <div class="hero-stat-item">
+        <div class="hero-stat-number">24/7</div>
+        <div class="hero-stat-label">AI Tutor</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-label">What We Offer</span>
+      <h2 class="section-title">Everything you need to<br>level up your coding</h2>
+      <p class="section-desc">A complete ecosystem for learning, practicing, and mastering programming — powered by AI.</p>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 col-lg-3 mb-4 anim-fade-up anim-delay-1">
+        <div class="feature-card">
+          <div class="feature-icon cyan"><i class="fas fa-brain"></i></div>
+          <h5>AI Code Review</h5>
+          <p>Submit any code snippet and receive detailed AI feedback on style, performance, and correctness in seconds.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 mb-4 anim-fade-up anim-delay-2">
+        <div class="feature-card">
+          <div class="feature-icon violet"><i class="fas fa-gamepad"></i></div>
+          <h5>Coding Challenges</h5>
+          <p>Tackle curated problems from Codeforces and CSES. Earn points, climb the leaderboard, and build streaks.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 mb-4 anim-fade-up anim-delay-3">
+        <div class="feature-card">
+          <div class="feature-icon pink"><i class="fas fa-book-open"></i></div>
+          <h5>AI Lectures</h5>
+          <p>Upload PDFs and let the AI tutor answer your questions about the material in real time, 24/7.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 mb-4 anim-fade-up anim-delay-4">
+        <div class="feature-card">
+          <div class="feature-icon green"><i class="fas fa-code"></i></div>
+          <h5>Code Snippets</h5>
+          <p>Save, organize, and share your code snippets. Explore the community library and discover new patterns.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section style="padding:4rem 0 6rem;">
+  <div class="container">
+    <div style="
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 3.5rem 2rem;
+      text-align: center;
+      backdrop-filter: var(--glass-blur);
+      position: relative;
+      overflow: hidden;
+    ">
+      <!-- glow accent -->
+      <div style="position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,var(--cyan-glow),transparent 70%);top:-100px;left:50%;transform:translateX(-50%);pointer-events:none;"></div>
+      <div style="position:relative;z-index:1;">
+        <span class="section-label">Start Today</span>
+        <h2 class="section-title mt-2 mb-3">Ready to code smarter?</h2>
+        <p class="section-desc mb-4">Join now and get instant access to AI-powered tools that accelerate your learning.</p>
+        <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
+          <a href="/dashboard" class="btn btn-hero-primary mr-3">
+            <i class="fas fa-tachometer-alt mr-2"></i>Open Dashboard
+          </a>
+        <% } else { %>
+          <a href="/signup" class="btn btn-hero-primary mr-3">
+            <i class="fas fa-rocket mr-2"></i>Create Free Account
+          </a>
+          <a href="/login" class="btn btn-hero-outline">
+            Sign In
+          </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

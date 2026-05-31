@@ -1,0 +1,144 @@
+<%- include('../partials/navbar') %>
+
+<div class="container py-4">
+  <h1 class="h3 mb-4"><i class="fas fa-search mr-2 text-primary"></i>Search</h1>
+
+  <form action="/search" method="GET" class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+      <div class="input-group">
+        <input type="text" name="q" class="form-control form-control-lg" placeholder="Search snippets, challenges, lectures, reviews..." value="<%= query %>" autofocus>
+        <div class="input-group-append">
+          <button type="submit" class="btn btn-primary"><i class="fas fa-search mr-1"></i>Search</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <% if (!query) { %>
+    <div class="text-center text-muted py-5">
+      <i class="fas fa-search fa-3x mb-3"></i>
+      <p>Type a keyword above to search across the entire platform.</p>
+    </div>
+  <% } else { %>
+    <%
+      const totalCount =
+        results.mySnippets.length + results.publicSnippets.length +
+        results.questions.length + results.lectures.length + results.reviews.length;
+    %>
+
+    <% if (totalCount === 0) { %>
+      <div class="alert alert-warning"><i class="fas fa-info-circle mr-2"></i>No results for "<strong><%= query %></strong>".</div>
+    <% } %>
+
+    <!-- My Snippets -->
+    <% if (results.mySnippets.length > 0) { %>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="mb-0"><i class="fas fa-code mr-2 text-primary"></i>My Code Snippets</h6>
+          <a href="/codes?search=<%= encodeURIComponent(query) %>" class="small">See more &rarr;</a>
+        </div>
+        <ul class="list-group list-group-flush">
+          <% results.mySnippets.forEach(function(s) { %>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <a href="/codes/<%= s.code_id %>" class="font-weight-bold"><%= s.title %></a>
+              <span class="badge badge-primary"><%= s.language %></span>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+
+    <!-- Public Snippets -->
+    <% if (results.publicSnippets.length > 0) { %>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="mb-0"><i class="fas fa-globe mr-2 text-success"></i>Public Snippets</h6>
+          <a href="/codes/explore?search=<%= encodeURIComponent(query) %>" class="small">See more &rarr;</a>
+        </div>
+        <ul class="list-group list-group-flush">
+          <% results.publicSnippets.forEach(function(s) { %>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <a href="/codes/<%= s.code_id %>" class="font-weight-bold"><%= s.title %></a>
+                <small class="text-muted ml-2"><i class="fas fa-user mr-1"></i><%= s.owner_name || 'Unknown' %></small>
+              </div>
+              <span class="badge badge-primary"><%= s.language %></span>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+
+    <!-- Game Questions -->
+    <% if (results.questions.length > 0) { %>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="mb-0"><i class="fas fa-gamepad mr-2 text-warning"></i>Coding Challenges</h6>
+          <a href="/game?search=<%= encodeURIComponent(query) %>" class="small">See more &rarr;</a>
+        </div>
+        <ul class="list-group list-group-flush">
+          <% results.questions.forEach(function(q) { %>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <a href="/game/<%= q.question_id %>/start" class="font-weight-bold"><%= q.title %></a>
+              <div>
+                <% if (q.difficulty_level === 'easy') { %>
+                  <span class="badge badge-success">Easy</span>
+                <% } else if (q.difficulty_level === 'medium') { %>
+                  <span class="badge badge-warning text-dark">Medium</span>
+                <% } else { %>
+                  <span class="badge badge-danger">Hard</span>
+                <% } %>
+                <span class="badge badge-secondary ml-1"><%= q.points %> pts</span>
+              </div>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+
+    <!-- Lectures -->
+    <% if (results.lectures.length > 0) { %>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="mb-0"><i class="fas fa-book-open mr-2 text-info"></i>Lectures</h6>
+          <a href="/lectures" class="small">See more &rarr;</a>
+        </div>
+        <ul class="list-group list-group-flush">
+          <% results.lectures.forEach(function(l) { %>
+            <li class="list-group-item">
+              <a href="/lectures/<%= l.id %>" class="font-weight-bold">
+                <i class="fas <%= l.icon || 'fa-book' %> mr-2" style="color: <%= l.color || '#6C63FF' %>;"></i><%= l.title %>
+              </a>
+              <% if (l.description) { %>
+                <p class="text-muted small mb-0 mt-1"><%= l.description.length > 140 ? l.description.substring(0, 140) + '...' : l.description %></p>
+              <% } %>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+
+    <!-- My Reviews -->
+    <% if (results.reviews.length > 0) { %>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="mb-0"><i class="fas fa-search mr-2 text-secondary"></i>My Code Reviews</h6>
+          <a href="/reviews?language=<%= encodeURIComponent(query) %>" class="small">See more &rarr;</a>
+        </div>
+        <ul class="list-group list-group-flush">
+          <% results.reviews.forEach(function(r) { %>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <a href="/reviews/<%= r.review_id %>" class="font-weight-bold">
+                Review #<%= r.review_id %>
+              </a>
+              <div>
+                <span class="badge badge-primary"><%= r.language %></span>
+                <small class="text-muted ml-2"><%= new Date(r.created_at).toLocaleDateString() %></small>
+              </div>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+  <% } %>
+</div>

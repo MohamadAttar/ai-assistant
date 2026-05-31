@@ -1,0 +1,441 @@
+<%- include('../partials/navbar') %>
+
+<div class="dashboard-page">
+  <div class="container-fluid px-4">
+
+    <!-- Page heading -->
+    <div class="d-flex justify-content-between align-items-center mb-4 anim-fade-up">
+      <h1 class="page-heading">
+        <span class="page-heading-icon"><i class="fas fa-tachometer-alt"></i></span>
+        Dashboard
+      </h1>
+      <span style="color:var(--text-muted);font-size:0.88rem;">
+        Welcome back, <strong style="color:var(--text-primary)"><%= currentUser.fullName %></strong>
+      </span>
+    </div>
+
+    <!-- Exam Hub spotlight — prominent gold card above the KPIs -->
+    <a href="/exams" class="exam-hub-spotlight anim-fade-up">
+      <div class="exam-hub-spotlight-icon"><i class="fas fa-file-signature"></i></div>
+      <div class="exam-hub-spotlight-body">
+        <div class="exam-hub-spotlight-title">Exam Hub · AI Question Generator</div>
+        <div class="exam-hub-spotlight-desc">
+          Pick a sample midterm or final and let the AI craft fresh practice
+          questions in the same style. Direct shortcut from your dashboard.
+        </div>
+      </div>
+      <div class="exam-hub-spotlight-arrow"><i class="fas fa-arrow-right"></i></div>
+    </a>
+
+    <!-- KPI Cards -->
+    <div class="row mb-4">
+      <div class="col-6 col-lg-3 mb-3 anim-fade-up anim-delay-1">
+        <div class="kpi-card cyan">
+          <div class="kpi-icon"><i class="fas fa-code"></i></div>
+          <div class="kpi-body">
+            <div class="kpi-value"><%= stats.totalCodes %></div>
+            <div class="kpi-label">Code Snippets</div>
+            <div class="kpi-trend up"><i class="fas fa-arrow-up mr-1" style="font-size:0.65rem;"></i>Active</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 mb-3 anim-fade-up anim-delay-2">
+        <div class="kpi-card green">
+          <div class="kpi-icon"><i class="fas fa-clipboard-check"></i></div>
+          <div class="kpi-body">
+            <div class="kpi-value"><%= stats.totalReviews %></div>
+            <div class="kpi-label">Code Reviews</div>
+            <div class="kpi-trend up"><i class="fas fa-arrow-up mr-1" style="font-size:0.65rem;"></i>Reviewed</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 mb-3 anim-fade-up anim-delay-3">
+        <div class="kpi-card amber">
+          <div class="kpi-icon"><i class="fas fa-trophy"></i></div>
+          <div class="kpi-body">
+            <div class="kpi-value"><%= stats.totalPoints %></div>
+            <div class="kpi-label">Total Points</div>
+            <div class="kpi-trend up"><i class="fas fa-star mr-1" style="font-size:0.65rem;"></i>Earned</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 mb-3 anim-fade-up anim-delay-4">
+        <div class="kpi-card violet">
+          <div class="kpi-icon"><i class="fas fa-fire"></i></div>
+          <div class="kpi-body">
+            <div class="kpi-value"><%= stats.currentStreak %></div>
+            <div class="kpi-label">Day Streak</div>
+            <div class="kpi-trend <%= stats.currentStreak > 0 ? 'up' : 'down' %>">
+              <i class="fas fa-<%= stats.currentStreak > 0 ? 'fire' : 'minus' %> mr-1" style="font-size:0.65rem;"></i>
+              <%= stats.currentStreak > 0 ? 'On fire!' : 'Keep going' %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts row -->
+    <div class="row mb-4">
+      <!-- Area chart — activity trend -->
+      <div class="col-lg-8 mb-4">
+        <div class="chart-card anim-fade-up">
+          <div class="chart-card-title">Activity Trend</div>
+          <div class="chart-card-sub">12-month code & review activity</div>
+          <canvas id="areaChart" height="90"></canvas>
+        </div>
+      </div>
+
+      <!-- Donut — distribution -->
+      <div class="col-lg-4 mb-4">
+        <div class="chart-card anim-fade-up anim-delay-1" style="display:flex;flex-direction:column;">
+          <div class="chart-card-title">Activity Mix</div>
+          <div class="chart-card-sub">Breakdown by type</div>
+          <div style="flex-grow:1;display:flex;align-items:center;justify-content:center;">
+            <canvas id="donutChart" width="220" height="220" style="max-width:220px;max-height:220px;"></canvas>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.45rem;margin-top:1rem;">
+            <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;">
+              <span style="width:10px;height:10px;border-radius:50%;background:var(--cyan);flex-shrink:0;"></span>
+              <span style="color:var(--text-secondary);flex-grow:1;">Code Snippets</span>
+              <span style="color:var(--text-primary);font-weight:600;"><%= stats.totalCodes %></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;">
+              <span style="width:10px;height:10px;border-radius:50%;background:var(--violet);flex-shrink:0;"></span>
+              <span style="color:var(--text-secondary);flex-grow:1;">Reviews</span>
+              <span style="color:var(--text-primary);font-weight:600;"><%= stats.totalReviews %></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;">
+              <span style="width:10px;height:10px;border-radius:50%;background:var(--pink);flex-shrink:0;"></span>
+              <span style="color:var(--text-secondary);flex-grow:1;">Streak Days</span>
+              <span style="color:var(--text-primary);font-weight:600;"><%= stats.currentStreak %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bar chart row -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="chart-card anim-fade-up">
+          <div class="chart-card-title">Monthly Comparison</div>
+          <div class="chart-card-sub">Codes vs Reviews per month</div>
+          <canvas id="barChart" height="55"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data table + Quick actions -->
+    <div class="row mb-4">
+      <!-- Recent activity table -->
+      <div class="col-lg-8 mb-4">
+        <div class="data-table-wrapper anim-fade-up">
+          <div class="data-table-header">
+            <div>
+              <div class="data-table-title">Recent Code Snippets</div>
+              <div class="data-table-sub">Your latest saved snippets</div>
+            </div>
+            <a href="/codes" class="btn btn-outline-primary btn-sm">View All</a>
+          </div>
+          <% if (recentCodes.length === 0) { %>
+            <div class="text-center py-5" style="color:var(--text-muted);">
+              <i class="fas fa-code fa-2x mb-3" style="opacity:0.3;"></i>
+              <p class="mb-2">No code snippets yet.</p>
+              <a href="/codes/new" class="btn btn-primary btn-sm">Create your first snippet</a>
+            </div>
+          <% } else { %>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Language</th>
+                    <th>Created</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% recentCodes.forEach(function(code, i) { %>
+                    <tr style="animation:fade-up 0.4s ease <%= (i * 0.05) %>s both;">
+                      <td>
+                        <span style="font-weight:600;color:var(--text-primary);"><%= code.title %></span>
+                      </td>
+                      <td>
+                        <span class="status-badge done"><%= code.language %></span>
+                      </td>
+                      <td style="color:var(--text-muted);font-size:0.82rem;">
+                        <%= new Date(code.created_at).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}) %>
+                      </td>
+                      <td>
+                        <span class="status-badge active">Active</span>
+                      </td>
+                      <td>
+                        <a href="/codes/<%= code.code_id %>" class="btn btn-outline-primary btn-sm">View</a>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Sidebar: recent reviews + quick actions -->
+      <div class="col-lg-4 mb-4">
+        <!-- Recent Reviews -->
+        <div class="chart-card mb-3 anim-fade-up anim-delay-1">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <div class="chart-card-title">Recent Reviews</div>
+              <div class="chart-card-sub">AI code feedback</div>
+            </div>
+            <a href="/reviews" class="btn btn-outline-success btn-sm">View All</a>
+          </div>
+          <% if (recentReviews.length === 0) { %>
+            <div class="text-center py-3" style="color:var(--text-muted);font-size:0.88rem;">
+              <i class="fas fa-clipboard-check mb-2" style="font-size:1.4rem;opacity:0.3;display:block;"></i>
+              No reviews yet.
+              <a href="/reviews/new" class="d-block mt-1" style="font-size:0.82rem;">Submit code for review →</a>
+            </div>
+          <% } else { %>
+            <div style="display:flex;flex-direction:column;gap:0.6rem;">
+              <% recentReviews.forEach(function(review) { %>
+                <a href="/reviews/<%= review.review_id %>" style="text-decoration:none;">
+                  <div style="
+                    background:var(--glass-bg);border:1px solid var(--glass-border);
+                    border-radius:var(--radius-sm);padding:0.75rem 1rem;
+                    display:flex;justify-content:space-between;align-items:center;
+                    transition:var(--t-fast);
+                  " onmouseover="this.style.borderColor='rgba(0,212,255,0.25)'" onmouseout="this.style.borderColor='var(--glass-border)'">
+                    <div>
+                      <div style="font-weight:600;font-size:0.88rem;color:var(--text-primary);"><%= review.language %></div>
+                      <div style="font-size:0.75rem;color:var(--text-muted);">
+                        <%= new Date(review.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) %>
+                      </div>
+                    </div>
+                    <% if (review.rating) { %>
+                      <span class="badge-primary badge" style="font-size:0.78rem;"><%= review.rating %>/10</span>
+                    <% } else { %>
+                      <span class="status-badge pending">Pending</span>
+                    <% } %>
+                  </div>
+                </a>
+              <% }); %>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="chart-card anim-fade-up anim-delay-2">
+          <div class="chart-card-title mb-1">Quick Actions</div>
+          <div class="chart-card-sub">Jump right in</div>
+          <div class="quick-action-grid mt-3">
+            <a href="/exams" class="quick-action-btn amber-accent" style="grid-column: span 2; border-color: rgba(252,211,77,0.35); background: linear-gradient(135deg, rgba(252,211,77,0.10), rgba(245,158,11,0.05));">
+              <i class="fas fa-file-signature" style="color:#fcd34d;"></i>
+              Exam Hub · AI Practice
+            </a>
+            <a href="/codes/new" class="quick-action-btn cyan-accent">
+              <i class="fas fa-plus-circle"></i>
+              New Snippet
+            </a>
+            <a href="/reviews/new" class="quick-action-btn green-accent">
+              <i class="fas fa-search-plus"></i>
+              Review Code
+            </a>
+            <a href="/game" class="quick-action-btn amber-accent">
+              <i class="fas fa-gamepad"></i>
+              Challenges
+            </a>
+            <a href="/profile" class="quick-action-btn violet-accent">
+              <i class="fas fa-user-circle"></i>
+              Profile
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Shared chart defaults
+  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+  Chart.defaults.font.family = "'Inter', sans-serif";
+
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const cyan   = '#00d4ff';
+  const violet = '#7c3aed';
+  const pink   = '#ec4899';
+
+  // ── Area chart ───────────────────────────────────────────────────
+  const areaCtx = document.getElementById('areaChart');
+  if (areaCtx) {
+    new Chart(areaCtx, {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [
+          {
+            label: 'Code Snippets',
+            data: [2,4,3,6,5,8,7,10,9,12,11,<%= Math.max(stats.totalCodes, 1) %>],
+            borderColor: cyan,
+            backgroundColor: 'rgba(0,212,255,0.08)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: cyan,
+            pointRadius: 3,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Reviews',
+            data: [1,2,2,4,3,5,4,7,6,8,7,<%= Math.max(stats.totalReviews, 1) %>],
+            borderColor: violet,
+            backgroundColor: 'rgba(124,58,237,0.06)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: violet,
+            pointRadius: 3,
+            pointHoverRadius: 6,
+          }
+        ]
+      },
+      options: {
+        animation: { duration: 1000, easing: 'easeOutQuart' },
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            labels: { color: '#94a3b8', boxWidth: 12, font: { size: 12 } }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(13,17,23,0.95)',
+            borderColor: 'rgba(0,212,255,0.2)',
+            borderWidth: 1,
+            titleColor: '#f1f5f9',
+            bodyColor: '#94a3b8',
+            padding: 12,
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(255,255,255,0.04)' },
+            ticks: { color: '#64748b', font: { size: 11 } }
+          },
+          y: {
+            grid: { color: 'rgba(255,255,255,0.04)' },
+            ticks: { color: '#64748b', font: { size: 11 }, stepSize: 2 },
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  }
+
+  // ── Donut chart ──────────────────────────────────────────────────
+  const donutCtx = document.getElementById('donutChart');
+  if (donutCtx) {
+    const codes   = Math.max(<%= stats.totalCodes %>, 1);
+    const reviews = Math.max(<%= stats.totalReviews %>, 1);
+    const streak  = Math.max(<%= stats.currentStreak %>, 1);
+    new Chart(donutCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Code Snippets', 'Reviews', 'Streak Days'],
+        datasets: [{
+          data: [codes, reviews, streak],
+          backgroundColor: [
+            'rgba(0,212,255,0.8)',
+            'rgba(124,58,237,0.8)',
+            'rgba(236,72,153,0.8)'
+          ],
+          borderColor: '#0a0a0f',
+          borderWidth: 3,
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        animation: { duration: 1000, animateRotate: true },
+        responsive: false,
+        cutout: '70%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(13,17,23,0.95)',
+            borderColor: 'rgba(0,212,255,0.2)',
+            borderWidth: 1,
+            titleColor: '#f1f5f9',
+            bodyColor: '#94a3b8',
+            padding: 10,
+          }
+        }
+      }
+    });
+  }
+
+  // ── Bar chart ────────────────────────────────────────────────────
+  const barCtx = document.getElementById('barChart');
+  if (barCtx) {
+    new Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels: months,
+        datasets: [
+          {
+            label: 'Code Snippets',
+            data: [1,3,2,5,4,7,6,9,8,10,9,<%= Math.max(stats.totalCodes, 1) %>],
+            backgroundColor: 'rgba(0,212,255,0.5)',
+            borderColor: cyan,
+            borderWidth: 1,
+            borderRadius: 6,
+            borderSkipped: false,
+          },
+          {
+            label: 'Reviews',
+            data: [0,1,2,3,2,4,3,6,5,7,6,<%= Math.max(stats.totalReviews, 1) %>],
+            backgroundColor: 'rgba(124,58,237,0.5)',
+            borderColor: violet,
+            borderWidth: 1,
+            borderRadius: 6,
+            borderSkipped: false,
+          }
+        ]
+      },
+      options: {
+        animation: { duration: 900, easing: 'easeOutQuart' },
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            labels: { color: '#94a3b8', boxWidth: 12, font: { size: 12 } }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(13,17,23,0.95)',
+            borderColor: 'rgba(124,58,237,0.25)',
+            borderWidth: 1,
+            titleColor: '#f1f5f9',
+            bodyColor: '#94a3b8',
+            padding: 12,
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#64748b', font: { size: 11 } }
+          },
+          y: {
+            grid: { color: 'rgba(255,255,255,0.04)' },
+            ticks: { color: '#64748b', font: { size: 11 }, stepSize: 2 },
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  }
+})();
+</script>

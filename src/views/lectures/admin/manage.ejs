@@ -1,0 +1,64 @@
+<%- include('../../partials/navbar') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <a href="/lectures" class="text-muted small d-inline-block mb-1"><i class="fas fa-arrow-left mr-1"></i>Back to lectures</a>
+      <h1 class="h3 mb-0"><i class="fas fa-cog mr-2 text-primary"></i>Manage Lectures</h1>
+    </div>
+    <a href="/lectures/admin/new" class="btn btn-primary"><i class="fas fa-plus mr-1"></i>New Lecture</a>
+  </div>
+
+  <% if (!lectures || lectures.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+      <p class="text-muted">No lectures yet. <a href="/lectures/admin/new">Create the first one</a>.</p>
+    </div>
+  <% } else { %>
+    <div class="card border-0 shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 admin-lectures-table">
+          <thead>
+            <tr>
+              <th style="width: 60px;"></th>
+              <th>Title</th>
+              <th>Description</th>
+              <th class="text-center">Sources</th>
+              <th class="text-center">Status</th>
+              <th style="width: 200px;" class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% lectures.forEach(function(lec) { %>
+              <tr>
+                <td>
+                  <span class="lecture-icon-pill" style="background: <%= lec.color %>;">
+                    <i class="fas <%= lec.icon || 'fa-book' %>"></i>
+                  </span>
+                </td>
+                <td class="align-middle font-weight-bold"><%= lec.title %></td>
+                <td class="align-middle text-muted small"><%= lec.description ? (lec.description.length > 80 ? lec.description.substring(0,80)+'…' : lec.description) : '—' %></td>
+                <td class="align-middle text-center"><span class="badge badge-secondary"><%= lec.source_count || 0 %></span></td>
+                <td class="align-middle text-center">
+                  <% if (lec.is_active) { %>
+                    <span class="badge badge-success">Active</span>
+                  <% } else { %>
+                    <span class="badge badge-secondary">Hidden</span>
+                  <% } %>
+                </td>
+                <td class="align-middle text-right">
+                  <a href="/lectures/<%= lec.id %>" class="btn btn-sm btn-outline-secondary" title="View"><i class="fas fa-eye"></i></a>
+                  <a href="/lectures/admin/<%= lec.id %>/edit" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-edit"></i></a>
+                  <form action="/lectures/admin/<%= lec.id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete this lecture and all uploaded PDFs? This cannot be undone.')">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+</div>

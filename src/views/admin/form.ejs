@@ -1,0 +1,74 @@
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-2">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white"><h6 class="mb-0"><i class="fas fa-shield-alt mr-1"></i>Admin</h6></div>
+        <div class="list-group list-group-flush">
+          <a href="/admin/analytics" class="list-group-item list-group-item-action"><i class="fas fa-chart-bar mr-2"></i>Analytics</a>
+          <a href="/admin/game/import" class="list-group-item list-group-item-action"><i class="fas fa-download mr-2"></i>Import (Codeforces)</a>
+          <a href="/admin/game/drafts" class="list-group-item list-group-item-action"><i class="fas fa-pen-nib mr-2"></i>Pending drafts</a>
+          <% tables.forEach(function(t) { %>
+            <a href="/admin/<%= t %>" class="list-group-item list-group-item-action <%= tableName === t ? 'active' : '' %>"><i class="fas fa-table mr-2"></i><%= t %></a>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-10">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0"><i class="fas fa-<%= record ? 'edit' : 'plus' %> mr-2"></i><%= record ? 'Edit' : 'New' %> Record</h1>
+        <a href="/admin/<%= tableName %>" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left mr-1"></i>Back to List</a>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <form action="<%= record ? '/admin/' + tableName + '/' + record[config.primaryKey] : '/admin/' + tableName %>" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <% config.editColumns.forEach(function(col) { %>
+              <div class="form-group">
+                <label for="<%= col %>" class="font-weight-bold"><%= col %></label>
+                <% var val = record ? (record[col] !== null && record[col] !== undefined ? record[col] : '') : ''; %>
+                <% if (col === 'role') { %>
+                  <select class="form-control" id="<%= col %>" name="<%= col %>">
+                    <option value="member" <%= val === 'member' ? 'selected' : '' %>>member</option>
+                    <option value="admin" <%= val === 'admin' ? 'selected' : '' %>>admin</option>
+                  </select>
+                <% } else if (col === 'difficulty_level') { %>
+                  <select class="form-control" id="<%= col %>" name="<%= col %>">
+                    <option value="easy" <%= val === 'easy' ? 'selected' : '' %>>easy</option>
+                    <option value="medium" <%= val === 'medium' ? 'selected' : '' %>>medium</option>
+                    <option value="hard" <%= val === 'hard' ? 'selected' : '' %>>hard</option>
+                  </select>
+                <% } else if (col === 'review_status') { %>
+                  <select class="form-control" id="<%= col %>" name="<%= col %>">
+                    <option value="pending" <%= val === 'pending' ? 'selected' : '' %>>pending</option>
+                    <option value="completed" <%= val === 'completed' ? 'selected' : '' %>>completed</option>
+                    <option value="archived" <%= val === 'archived' ? 'selected' : '' %>>archived</option>
+                  </select>
+                <% } else if (col === 'is_public' || col === 'is_earned') { %>
+                  <select class="form-control" id="<%= col %>" name="<%= col %>">
+                    <option value="0" <%= String(val) === '0' || val === false ? 'selected' : '' %>>No</option>
+                    <option value="1" <%= String(val) === '1' || val === true ? 'selected' : '' %>>Yes</option>
+                  </select>
+                <% } else if (col === 'description' || col === 'badge_description') { %>
+                  <textarea class="form-control" id="<%= col %>" name="<%= col %>" rows="3"><%= val %></textarea>
+                <% } else { %>
+                  <input type="text" class="form-control" id="<%= col %>" name="<%= col %>" value="<%= val %>">
+                <% } %>
+              </div>
+            <% }); %>
+
+            <div class="d-flex justify-content-between mt-4">
+              <a href="/admin/<%= tableName %>" class="btn btn-outline-secondary"><i class="fas fa-times mr-1"></i>Cancel</a>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i><%= record ? 'Update' : 'Create' %></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,126 @@
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-2">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white"><h6 class="mb-0"><i class="fas fa-shield-alt mr-1"></i>Admin</h6></div>
+        <div class="list-group list-group-flush">
+          <a href="/admin/analytics" class="list-group-item list-group-item-action active">
+            <i class="fas fa-chart-bar mr-2"></i>Analytics
+          </a>
+          <a href="/admin/game/import" class="list-group-item list-group-item-action">
+            <i class="fas fa-download mr-2"></i>Import (Codeforces)
+          </a>
+          <a href="/admin/game/drafts" class="list-group-item list-group-item-action">
+            <i class="fas fa-pen-nib mr-2"></i>Pending drafts
+          </a>
+          <% navTables.forEach(function(t) { %>
+            <a href="/admin/<%= t.name %>" class="list-group-item list-group-item-action">
+              <i class="fas fa-table mr-2"></i><%= t.label %>
+            </a>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-md-10">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h4 mb-0"><i class="fas fa-chart-bar mr-2"></i>Platform Analytics</h1>
+      </div>
+
+      <!-- Summary cards -->
+      <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+              <i class="fas fa-users fa-2x text-primary mb-2"></i>
+              <h3 class="mb-0"><%= summary.totalUsers.toLocaleString() %></h3>
+              <small class="text-muted">Registered Users</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+              <i class="fas fa-clipboard-check fa-2x text-success mb-2"></i>
+              <h3 class="mb-0"><%= summary.totalReviews.toLocaleString() %></h3>
+              <small class="text-muted">AI Code Reviews</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+              <i class="fas fa-gamepad fa-2x text-warning mb-2"></i>
+              <h3 class="mb-0"><%= summary.totalAttempts.toLocaleString() %></h3>
+              <small class="text-muted">Challenge Attempts</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+              <i class="fas fa-book-open fa-2x text-info mb-2"></i>
+              <h3 class="mb-0"><%= summary.totalLectures.toLocaleString() %></h3>
+              <small class="text-muted">Published Lectures</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- Top game questions -->
+        <div class="col-md-6 mb-4">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header"><h6 class="mb-0"><i class="fas fa-fire mr-2 text-danger"></i>Most Popular Challenges</h6></div>
+            <div class="card-body p-0">
+              <% if (topQuestions.length === 0) { %>
+                <p class="text-muted text-center py-3 mb-0">No challenges yet.</p>
+              <% } else { %>
+                <table class="table table-sm mb-0">
+                  <thead><tr><th>#</th><th>Title</th><th class="text-right">Attempts</th></tr></thead>
+                  <tbody>
+                    <% topQuestions.forEach(function(q, i) { %>
+                      <tr>
+                        <td><%= i + 1 %></td>
+                        <td><a href="/game/<%= q.question_id %>/start"><%= q.title %></a></td>
+                        <td class="text-right"><strong><%= q.total_attempts %></strong></td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <!-- New users last 7 days -->
+        <div class="col-md-6 mb-4">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header"><h6 class="mb-0"><i class="fas fa-user-plus mr-2 text-success"></i>New Sign-ups This Week</h6></div>
+            <div class="card-body p-0">
+              <% if (newUsersByDay.length === 0) { %>
+                <p class="text-muted text-center py-3 mb-0">No new sign-ups in the last 7 days.</p>
+              <% } else { %>
+                <table class="table table-sm mb-0">
+                  <thead><tr><th>Date</th><th class="text-right">New Users</th></tr></thead>
+                  <tbody>
+                    <% newUsersByDay.forEach(function(r) { %>
+                      <tr>
+                        <td><%= new Date(r.day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) %></td>
+                        <td class="text-right"><strong><%= r.count %></strong></td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

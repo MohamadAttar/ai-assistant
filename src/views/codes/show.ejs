@@ -1,0 +1,67 @@
+<%- include('../partials/navbar') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><%= code.title %></h1>
+    <div>
+      <% if (typeof isOwner === 'undefined' || isOwner) { %>
+        <a href="/codes/<%= code.code_id %>/edit" class="btn btn-outline-secondary btn-sm"><i class="fas fa-edit mr-1"></i>Edit</a>
+        <a href="/codes" class="btn btn-outline-primary btn-sm ml-1"><i class="fas fa-arrow-left mr-1"></i>Back</a>
+      <% } else { %>
+        <a href="/codes/explore" class="btn btn-outline-primary btn-sm ml-1"><i class="fas fa-arrow-left mr-1"></i>Back to Explore</a>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-9">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+          <span><i class="fas fa-code mr-2"></i><%= code.language %></span>
+          <small><i class="fas fa-eye mr-1"></i><%= code.views %> views</small>
+        </div>
+        <div class="card-body p-0">
+          <pre class="m-0 p-3" style="background: #1e1e1e; color: #d4d4d4; overflow-x: auto; max-height: 600px; font-size: 0.9rem;"><code id="snippetCode"><%= code.code_content %></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header"><h6 class="mb-0">Details</h6></div>
+        <div class="card-body">
+          <p class="mb-2"><strong>Language:</strong><br><span class="badge badge-primary"><%= code.language %></span></p>
+          <p class="mb-2"><strong>Visibility:</strong><br><%= code.is_public ? '<span class="badge badge-success">Public</span>' : '<span class="badge badge-secondary">Private</span>' %></p>
+          <p class="mb-2"><strong>Created:</strong><br><small><%= new Date(code.created_at).toLocaleString() %></small></p>
+          <% if (code.updated_at) { %>
+            <p class="mb-0"><strong>Updated:</strong><br><small><%= new Date(code.updated_at).toLocaleString() %></small></p>
+          <% } %>
+        </div>
+      </div>
+
+      <% if (code.description) { %>
+        <div class="card border-0 shadow-sm mb-3">
+          <div class="card-header"><h6 class="mb-0">Description</h6></div>
+          <div class="card-body"><p class="mb-0 text-muted small"><%= code.description %></p></div>
+        </div>
+      <% } %>
+
+      <!-- Actions -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <form action="/codes/<%= code.code_id %>/clone" method="POST" class="mb-2">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-info btn-sm btn-block"><i class="fas fa-copy mr-1"></i>Clone</button>
+          </form>
+          <% if (typeof isOwner === 'undefined' || isOwner) { %>
+            <a href="/reviews/new?code_id=<%= code.code_id %>" class="btn btn-success btn-sm btn-block mb-2"><i class="fas fa-search mr-1"></i>AI Review</a>
+            <form action="/codes/<%= code.code_id %>/delete" method="POST" onsubmit="return confirm('Are you sure?')">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-outline-danger btn-sm btn-block"><i class="fas fa-trash mr-1"></i>Delete</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
